@@ -4,6 +4,8 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
 
+const PORT = 3001;
+
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
@@ -18,7 +20,7 @@ async function bootstrap() {
   // Statik dosya sunumu (uploads klasörü)
   app.useStaticAssets(join(__dirname, '..', 'uploads'), { prefix: '/uploads/' });
 
-  await app.listen(process.env.PORT ?? 3001);
-  console.log(`Backend çalışıyor: http://localhost:${process.env.PORT ?? 3001}`);
+  await app.listen(PORT);
+  console.log(`Backend çalışıyor: http://localhost:${PORT}`);
 }
 bootstrap();

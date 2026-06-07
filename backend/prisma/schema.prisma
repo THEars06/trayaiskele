@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -122,9 +122,9 @@ model BlogPost {
   id        String   @id @default(uuid())
   title     String
   excerpt   String   @db.Text
-  content   String   @db.LongText
+  content   String   @db.Text
   image     String
-  media     String   @db.LongText @default("[]")
+  media     String   @db.Text @default("[]")
   date      String
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
