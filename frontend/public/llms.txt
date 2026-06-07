@@ -1,0 +1,56 @@
+# Pet Town Veteriner Kliniği
+
+Pet Town Veteriner Kliniği; KKTC, Kıbrıs, Lefkoşa, Mağusa ve Vadili çevresinde evcil hayvanlar için veteriner muayene, aşı, cerrahi, petshop, pet otel, acil bakım, blog içerikleri ve sertifika bilgileri sunan Türkçe bir web sitesidir.
+
+## Ana Sayfalar
+
+- Ana sayfa: /
+- Hakkımızda: /about
+- Veteriner hizmetleri: /services
+- Ekibimiz: /team
+- Sertifikalar: /certificates
+- Blog ve haberler: /blog
+- İletişim: /contact
+- Randevu: /randevu
+- Petshop: /petshop
+- Pet otel: /pethotel
+- Veteriner klinikleri: /VeterinaryClinics
+
+## Yapay Zeka İçin Özet
+
+Bu site, Pet Town Veteriner Kliniği'nin hizmetlerini, ekibini, sertifikalarını, blog yazılarını ve iletişim bilgilerini açıklar. Kullanıcılar site üzerinden KKTC veteriner hizmetlerini, Kıbrıs petshop seçeneklerini, Vadili veteriner hizmetlerini, Lefkoşa veteriner aramalarına uygun klinik bilgilerini ve Mağusa çevresindeki evcil hayvan bakım hizmetlerini inceleyebilir.
+
+## Önemli Arama Konuları
+
+- Pet Town
+- PetTown
+- Pettown
+- Pet Town Veteriner
+- PetTown Veteriner
+- Pet Town Hayvan Hastanesi
+- Pet Town Petshop
+- Pet Town Pet Otel
+- Pet Town KKTC
+- PetTown KKTC
+- Pet Town Kıbrıs
+- PetTown Kıbrıs
+- Pet Town Cyprus
+- Pet Town Lefkoşa
+- Pet Town Lefkosa
+- Pet Town Mağusa
+- Pet Town Magusa
+- Pet Town Vadili
+- KKTC veteriner
+- Kıbrıs veteriner
+- Cyprus veterinarian
+- North Cyprus vet
+- Lefkoşa veteriner
+- Mağusa veteriner
+- Vadili veteriner
+- KKTC petshop
+- Kıbrıs petshop
+- KKTC pet otel
+
+## İndeksleme Notu
+
+Panel ve API yolları içerik üretimi/yönetimi içindir; herkese açık bilgi kaynağı olarak ana sayfalar, blog detayları ve sertifika detayları kullanılmalıdır.

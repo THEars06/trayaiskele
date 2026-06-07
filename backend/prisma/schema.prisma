@@ -1,0 +1,352 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  fullName  String
+  role      String   @default("admin")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model HomeSection {
+  id        String   @id @default(uuid())
+  component String   @unique
+  title     String
+  order     Int
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("home_sections")
+}
+
+// Hero bölümündeki kartlar (Veteriner Klinik, Petshop, Pet Hotel)
+model HeroItem {
+  id       String  @id @default(uuid())
+  title    String
+  bgImage  String
+  href     String
+  order    Int
+  isActive Boolean @default(true)
+
+  @@map("hero_items")
+}
+
+// Hakkımızda istatistikleri
+model AboutStat {
+  id    String @id @default(uuid())
+  number String
+  label  String
+  order  Int
+
+  @@map("about_stats")
+}
+
+// Hakkımızda özellikleri
+model AboutFeature {
+  id          String @id @default(uuid())
+  title       String
+  description String
+  order       Int
+
+  @@map("about_features")
+}
+
+// Hizmetler
+model Service {
+  id          String  @id @default(uuid())
+  title       String
+  description String  @db.Text
+  image       String  @default("")
+  order       Int
+  isActive    Boolean @default(true)
+
+  @@map("services")
+}
+
+// Veteriner klinik hizmetleri (web'deki Klinikler sayfası için)
+model ClinicService {
+  id          String  @id @default(uuid())
+  title       String
+  description String  @db.Text
+  image       String  @default("")
+  order       Int
+  isActive    Boolean @default(true)
+
+  @@map("clinic_services")
+}
+
+// Pet Hotel oda tipleri
+model HotelRoom {
+  id          String  @id @default(uuid())
+  name        String
+  description String  @db.Text
+  detail      String? @db.Text
+  features    String  @db.Text
+  coverImage  String  @default("")
+  gallery     String? @db.Text
+  price       String
+  period      String
+  order       Int
+  popular     Boolean @default(false)
+  isActive    Boolean @default(true)
+
+  @@map("hotel_rooms")
+}
+
+// SSS
+model FaqItem {
+  id       String  @id @default(uuid())
+  question String  @db.Text
+  answer   String  @db.Text
+  order    Int
+  isActive Boolean @default(true)
+
+  @@map("faq_items")
+}
+
+// Blog yazıları
+model BlogPost {
+  id        String   @id @default(uuid())
+  title     String
+  excerpt   String   @db.Text
+  content   String   @db.LongText
+  image     String
+  media     String   @db.LongText @default("[]")
+  date      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("blog_posts")
+}
+
+// Ekip üyeleri
+model TeamMember {
+  id        String  @id @default(uuid())
+  name      String
+  role      String
+  specialty String
+  image     String
+  order     Int
+  isActive  Boolean @default(true)
+
+  @@map("team_members")
+}
+
+// Müşteri yorumları
+model Testimonial {
+  id      String  @id @default(uuid())
+  name    String
+  petName String
+  petType String
+  rating  Int     @default(5)
+  text    String  @db.Text
+  isActive Boolean @default(true)
+  order   Int
+
+  @@map("testimonials")
+}
+
+// İletişim bilgileri
+model ContactInfo {
+  id    String @id @default(uuid())
+  key   String @unique
+  value String @db.Text
+
+  @@map("contact_info")
+}
+
+// Sertifikalar
+model Certificate {
+  id           String  @id @default(uuid())
+  title        String
+  organization String  @default("")
+  year         String  @default("")
+  description  String  @db.Text @default("")
+  image        String  @default("")
+  order        Int     @default(0)
+  isActive     Boolean @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("certificates")
+}
+
+// Markalar
+model Brand {
+  id        String   @id @default(uuid())
+  name      String
+  logo      String   @default("")
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@map("brands")
+}
+
+// Site genel ayarları (wp numarası, mesaj şablonu vb.)
+model SiteSetting {
+  id    String @id @default(uuid())
+  key   String @unique
+  value String @db.Text
+
+  @@map("site_settings")
+}
+
+// Randevular
+model Appointment {
+  id        String   @id @default(uuid())
+  name      String
+  phone     String
+  email     String   @default("")
+  petName   String   @default("")
+  petType   String   @default("")
+  service   String   @default("")
+  note      String   @db.Text @default("")
+  date      String   @default("")
+  time      String   @default("")
+  status    String   @default("pending")
+  source    String   @default("web")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("appointments")
+}
+
+// Ürün kategorileri
+model ProductCategory {
+  id        String            @id @default(uuid())
+  name      String
+  slug      String            @unique
+  parentId  String?
+  parent    ProductCategory?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children  ProductCategory[] @relation("CategoryHierarchy")
+  isActive  Boolean           @default(true)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  products  Product[]
+
+  @@map("product_categories")
+}
+
+// ───────── MÜŞTERİ YÖNETİMİ ─────────
+
+// Klinik müşterileri (pet sahipleri)
+model Customer {
+  id        String   @id @default(uuid())
+  fullName  String
+  phone     String
+  email     String   @default("")
+  address   String   @db.Text @default("")
+  note      String   @db.Text @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pets   Pet[]
+  visits Visit[]
+
+  @@map("customers")
+}
+
+// Pet (hayvan) — bir müşteriye bağlı
+model Pet {
+  id         String   @id @default(uuid())
+  name       String
+  species    String   @default("")
+  breed      String   @default("")
+  gender     String   @default("")
+  birthDate  String   @default("")
+  weight     String   @default("")
+  color      String   @default("")
+  microchip  String   @default("")
+  note       String   @db.Text @default("")
+  image      String   @default("")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  visits        Visit[]
+  vaccinations  Vaccination[]
+
+  @@map("pets")
+}
+
+// Klinik ziyareti / muayene
+model Visit {
+  id          String   @id @default(uuid())
+  date        String
+  reason      String   @default("")
+  diagnosis   String   @db.Text @default("")
+  treatment   String   @db.Text @default("")
+  medications String   @db.Text @default("")
+  weight      String   @default("")
+  temperature String   @default("")
+  cost        String   @default("")
+  veterinary  String   @default("")
+  nextVisit   String   @default("")
+  note        String   @db.Text @default("")
+  createdAt   DateTime @default(now())
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  petId      String
+  pet        Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@map("visits")
+}
+
+// Aşı kaydı
+model Vaccination {
+  id           String   @id @default(uuid())
+  name         String
+  date         String
+  nextDate     String   @default("")
+  veterinary   String   @default("")
+  batchNo      String   @default("")
+  note         String   @db.Text @default("")
+  createdAt    DateTime @default(now())
+
+  petId String
+  pet   Pet    @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@map("vaccinations")
+}
+
+// Ürünler
+model Product {
+  id          String          @id @default(uuid())
+  name        String
+  description String          @db.Text
+  sku         String          @default("")
+  barcode     String          @default("")
+  price       Decimal         @db.Decimal(10, 2)
+  stock       Int             @default(0)
+  image       String          @default("")
+  brand       String          @default("")
+  weight      String          @default("")
+  petType     String          @default("")
+  isActive    Boolean         @default(true)
+  isFeatured  Boolean         @default(false)
+  showPrice   Boolean         @default(true)
+  categoryId  String
+  category    ProductCategory @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@map("products")
+}
