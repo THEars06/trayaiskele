@@ -6,11 +6,18 @@ import { join } from 'path';
 
 const PORT = 3001;
 
+const ALLOWED_ORIGINS = [
+  'http://localhost:3000',
+  'https://www.pettowncyprus.com',
+  'https://pettowncyprus.com',
+  'https://api.pettowncyprus.com',
+];
+
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   app.enableCors({
-    origin: 'http://localhost:3000',
+    origin: ALLOWED_ORIGINS,
     credentials: true,
   });
 
