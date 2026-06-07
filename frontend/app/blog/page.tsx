@@ -37,12 +37,11 @@ export default function Bloglar() {
 
   useEffect(() => {
     fetch(`${API_BASE}/blog`)
-      .then(res => res.json())
+      .then((res) => (res.ok ? res.json() : []))
       .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          const active = data.filter((p: BlogPost) => p.isActive !== false);
-          setPosts(active.length ? active : data);
-        }
+        if (!Array.isArray(data) || data.length === 0) return;
+        const active = data.filter((p: BlogPost) => p.isActive !== false);
+        setPosts(active.length ? active : data);
       })
       .catch(() => {});
   }, []);

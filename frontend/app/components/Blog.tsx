@@ -25,8 +25,12 @@ const Blog = () => {
 
   useEffect(() => {
     fetch(`${API_BASE}/blog`)
-      .then(res => res.json())
-      .then(data => { if (Array.isArray(data) && data.length > 0) setBlogPosts(data); })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (!Array.isArray(data) || data.length === 0) return;
+        const active = data.filter((p: BlogPost) => p.isActive !== false);
+        setBlogPosts(active.length ? active : data);
+      })
       .catch(() => {});
   }, []);
   return (

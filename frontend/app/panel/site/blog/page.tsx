@@ -26,7 +26,15 @@ export default function BlogManagePage() {
     return item.image ? [{ url: item.image, type: isVideoUrl(item.image) ? 'video' : 'image' }] : [];
   };
 
-  const fetchItems = () => { fetch(API, { headers }).then(r => r.json()).then(d => { setItems(d); setLoading(false); }).catch(() => setLoading(false)); };
+  const fetchItems = () => {
+    fetch(API, { headers })
+      .then((r) => r.json())
+      .then((d) => {
+        setItems(Array.isArray(d) ? d : []);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  };
   useEffect(() => { fetchItems(); }, []);
 
   const openNew = () => {
