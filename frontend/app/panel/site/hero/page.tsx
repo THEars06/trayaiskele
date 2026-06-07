@@ -57,7 +57,7 @@ export default function HeroManagePage() {
   const openEdit = (item: HeroItem) => {
     setEditItem(item);
     setForm({ title: item.title, bgImage: item.bgImage, href: item.href, order: item.order, isActive: item.isActive });
-    const resolved = item.bgImage.startsWith('/uploads') ? getImageSrc(item.bgImage) : item.bgImage;
+    const resolved = getImageSrc(item.bgImage);
     setPreview(resolved);
     setPreviewType(isVideoUrl(resolved) ? 'video' : 'image');
     setShowForm(true);

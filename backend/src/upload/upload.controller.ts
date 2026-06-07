@@ -12,9 +12,8 @@ import { extname, join } from 'path';
 import { existsSync, mkdirSync } from 'fs';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
-// Yüklenen görsel/video dosyaları doğrudan frontend/public/img altına kaydedilir.
-// Next.js public klasörü kök URL'den serve ettiği için /img/<filename> ile erişilir.
-const UPLOAD_DIR = join(process.cwd(), '..', 'frontend', 'public', 'img');
+// Yüklenen dosyalar backend/uploads altına kaydedilir ve /uploads/ ile servis edilir.
+const UPLOAD_DIR = join(process.cwd(), 'uploads');
 
 if (!existsSync(UPLOAD_DIR)) {
   mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -50,6 +49,6 @@ export class UploadController {
   )
   uploadFile(@UploadedFile() file: Express.Multer.File) {
     if (!file) throw new BadRequestException('Dosya bulunamadı');
-    return { url: `/img/${file.filename}` };
+    return { url: `/uploads/${file.filename}` };
   }
 }

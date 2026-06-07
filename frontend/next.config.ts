@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
         port: "3001",
         pathname: "/uploads/**",
       },
+      {
+        protocol: "https",
+        hostname: "api.pettowncyprus.com",
+        pathname: "/uploads/**",
+      },
     ],
   },
 };

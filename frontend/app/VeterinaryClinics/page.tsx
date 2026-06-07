@@ -1,9 +1,10 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { API_BASE, getImageSrc } from '@/lib/api';
+import { useHeroItem } from '@/lib/useHeroItem';
+import PageHeroMedia from '../components/PageHeroMedia';
 
 interface ClinicService {
   id?: string;
@@ -55,6 +56,7 @@ const DEFAULT_CONTENT = {
 };
 
 export default function VeterinaryClinics() {
+  const { bgImage: heroImage } = useHeroItem('/VeterinaryClinics');
   const [services, setServices] = useState<ClinicService[]>(fallbackServices);
   const [content, setContent] = useState(DEFAULT_CONTENT);
 
@@ -89,13 +91,7 @@ export default function VeterinaryClinics() {
       {/* Hero Section */}
       <section className="relative h-[55vh] sm:h-[60vh] min-h-[360px] sm:min-h-[400px] flex items-center overflow-hidden -mt-20 lg:-mt-24 pt-20 lg:pt-24">
         <div className="absolute inset-0">
-          <Image
-            src="/giphy.gif"
-            alt="Veteriner Klinikleri"
-            fill
-            className="object-cover"
-            unoptimized
-          />
+          <PageHeroMedia src={heroImage} alt="Veteriner Klinikleri" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent"></div>
         </div>
         

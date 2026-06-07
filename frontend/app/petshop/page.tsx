@@ -4,7 +4,9 @@ import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { API_BASE, getImageSrc } from '@/lib/api';
+import { useHeroItem } from '@/lib/useHeroItem';
 import { useShowPrices, shouldShowPrice } from '@/lib/useShowPrices';
+import PageHeroMedia from '../components/PageHeroMedia';
 
 interface Category {
   id: string;
@@ -112,6 +114,7 @@ function CategorySlider({ categories }: { categories: Category[] }) {
 }
 
 export default function Petshop() {
+  const { bgImage: heroImage } = useHeroItem('/petshop');
   const [categories, setCategories] = useState<Category[]>([]);
   const [featured, setFeatured] = useState<Product[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
@@ -144,7 +147,7 @@ export default function Petshop() {
       {/* ─── Hero ─── */}
       <section className="relative h-[55vh] sm:h-[60vh] min-h-[360px] sm:min-h-[400px] flex items-center overflow-hidden -mt-20 lg:-mt-24 pt-20 lg:pt-24">
         <div className="absolute inset-0">
-          <Image src="/funny+pug+shopping+gif+meme.gif" alt="Pet Shop" fill className="object-cover" unoptimized />
+          <PageHeroMedia src={heroImage} alt="Pet Shop" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent" />
         </div>
         <div className="container mx-auto px-4 sm:px-6 relative z-10">

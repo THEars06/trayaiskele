@@ -23,6 +23,7 @@ import { SiteSettingModule } from './site-setting/site-setting.module';
 import { BrandModule } from './brand/brand.module';
 import { CertificateModule } from './certificate/certificate.module';
 import { CustomerModule } from './customer/customer.module';
+import { UserModule } from './user/user.module';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { CustomerModule } from './customer/customer.module';
     BrandModule,
     CertificateModule,
     CustomerModule,
+    UserModule,
   ],
   controllers: [AppController],
   providers: [AppService],

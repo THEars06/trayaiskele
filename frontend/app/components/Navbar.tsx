@@ -62,7 +62,7 @@ const Navbar = () => {
           {/* Logo - Bitişik olacak şekilde */}
           <Link href="/" className="flex items-center group" onClick={() => setIsMobileMenuOpen(false)}>
             <div className="relative flex h-12 w-16 flex-shrink-0 items-center overflow-hidden bg-transparent sm:h-14 sm:w-20 lg:h-20 lg:w-28 transition-transform group-hover:scale-105">
-              {showAnimatedLogo ? (
+              {!hasDarkHero && showAnimatedLogo ? (
                 <video
                   className="block h-full w-full scale-[1.35] border-0 object-contain outline-none mix-blend-multiply [clip-path:inset(2px)] [filter:brightness(1.12)_contrast(1.25)_saturate(1.05)]"
                   autoPlay
