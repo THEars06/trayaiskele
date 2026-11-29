@@ -82,7 +82,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                 <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-50">
                   <div className="px-4 py-2 border-b border-gray-100">
                     <p className="text-sm font-medium text-gray-900">{user?.fullName || "Admin"}</p>
-                    <p className="text-xs text-gray-500">{user?.email || "admin@pettown.com"}</p>
+                    <p className="text-xs text-gray-500">{user?.email || "admin@trakyaiskelemetal.com"}</p>
                   </div>
                   <button className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -16,6 +16,7 @@ type ExtraContactKeys = 'workingHours' | 'weekendHours' | 'footer.showContact' |
 interface ContactInfoItem { id: string; key: ContactKeys | ExtraContactKeys; value: string; }
 
 const API = `${API_BASE}/contact-info`;
+const SETTINGS_API = `${API_BASE}/site-settings`;
 
 const FIELD_CONFIG: Array<{ key: ContactKeys; label: string; placeholder?: string; type?: string }> = [
   { key: 'phone', label: 'Telefon', placeholder: '+90 5xx xxx xx xx' },
@@ -43,19 +44,19 @@ const isContactKey = (key: ContactInfoItem['key']): key is ContactKeys =>
   FIELD_CONFIG.some(field => field.key === key);
 
 const PREVIEW_FALLBACK: Record<ContactKeys, string> = {
-  phone: '+90 500 123 45 67',
-  phone2: '+90 212 987 65 43',
-  email: 'info@pettown.com',
-  email2: 'randevu@pettown.com',
-  address: 'Örnek Mahallesi, Veteriner Sokak No: 42\nKadıköy, İstanbul 34710',
-  mondayHours: '10:00 - 23:00',
-  tuesdayHours: '10:00 - 23:00',
-  wednesdayHours: '10:00 - 23:00',
-  thursdayHours: '10:00 - 23:00',
-  fridayHours: '10:00 - 23:00',
-  saturdayHours: '22:00 - 22:00',
+  phone: '+90 500 000 00 00',
+  phone2: '',
+  email: 'info@trakyaiskelemetal.com',
+  email2: '',
+  address: 'Organize Sanayi Bölgesi, Trakya / Tekirdağ',
+  mondayHours: '08:00 - 18:30',
+  tuesdayHours: '08:00 - 18:30',
+  wednesdayHours: '08:00 - 18:30',
+  thursdayHours: '08:00 - 18:30',
+  fridayHours: '08:00 - 18:30',
+  saturdayHours: '08:30 - 15:00',
   sundayHours: 'Kapalı',
-  mapEmbed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3011.1686276281894!2d29.029675076538268!3d40.99044597134986!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14cab9be1a122d89%3A0x604a0e21b1c27dc!2zS2FkxLFrw7Z5LCDEsHN0YW5idWw!5e0!3m2!1str!2str!4v1704198012345!5m2!1str!2str',
+  mapEmbed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d192698.60017805456!2d27.7176076!3d41.1591642!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14b4e095a93e2e3d%3A0x60c0f9c92a5d0!2zw4dvcmx1LCBUZWtpcmRhxJ8!5e0!3m2!1str!2str!4v1704198012345!5m2!1str!2str',
   whatsapp: '+90 500 000 00 00',
   instagram: '',
   facebook: '',
@@ -75,7 +76,7 @@ const TIME_OPTIONS = Array.from({ length: 48 }, (_, i) => {
 
 const PHONE_KEYS: ContactKeys[] = ['phone', 'phone2', 'whatsapp'];
 const EMAIL_KEYS: ContactKeys[] = ['email', 'email2'];
-const FOOTER_BRAND_FALLBACK = 'Evcil dostlarınızın sağlığı ve mutluluğu için profesyonel hizmet sunuyoruz.';
+const FOOTER_BRAND_FALLBACK = 'TRAKYA İSKELE METAL; TS EN 12810 / 12811 sertifikalı güvenlikli dış cephe, flanşlı ve kalıp altı iskele kiralama çözümleri sunar.';
 
 type DayRange = { start: string; end: string; closed: boolean };
 const DAYS: Array<{ key: ContactKeys; label: string }> = [
@@ -104,6 +105,11 @@ export default function ContactManagePage() {
     return base;
   });
   const [footerBrandText, setFooterBrandText] = useState(FOOTER_BRAND_FALLBACK);
+  const [wpPhone, setWpPhone] = useState('');
+  const [wpBusinessName, setWpBusinessName] = useState('TRAKYA İSKELE METAL');
+  const [wpWelcome, setWpWelcome] = useState('Merhaba! İskele kiralama ve proje teklifi için bilgilerinizi bırakın, hemen dönüş yapalım.');
+  const [wpMessage, setWpMessage] = useState('Merhaba! İskele kiralama hakkında bilgi almak istiyorum.\nAd: {name}\nTelefon: {phone}\nKonu: {service}\nMesaj: {note}');
+  const [savingWp, setSavingWp] = useState(false);
 
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : '';
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
@@ -173,7 +179,41 @@ export default function ContactManagePage() {
       .catch(() => setLoading(false));
   };
 
-  useEffect(() => { fetchItems(); }, []);
+  useEffect(() => {
+    fetchItems();
+    fetch(SETTINGS_API)
+      .then(r => r.json())
+      .then((list: Array<{ key: string; value: string }>) => {
+        if (!Array.isArray(list)) return;
+        const get = (k: string) => list.find(s => s.key === k)?.value ?? '';
+        if (get('wp_phone')) setWpPhone(get('wp_phone'));
+        if (get('business_name')) setWpBusinessName(get('business_name'));
+        if (get('wp_welcome_messages')) setWpWelcome(get('wp_welcome_messages'));
+        if (get('wp_message')) setWpMessage(get('wp_message'));
+      })
+      .catch(() => {});
+  }, []);
+
+  const saveWpSettings = async () => {
+    setSavingWp(true);
+    try {
+      await fetch(SETTINGS_API, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify([
+          { key: 'wp_phone', value: wpPhone },
+          { key: 'business_name', value: wpBusinessName },
+          { key: 'wp_welcome_messages', value: wpWelcome },
+          { key: 'wp_message', value: wpMessage },
+        ]),
+      });
+      alert('WhatsApp widget ayarları kaydedildi');
+    } catch {
+      alert('WhatsApp ayarları kaydedilemedi');
+    } finally {
+      setSavingWp(false);
+    }
+  };
 
   const handleChange = (key: ContactKeys, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -239,7 +279,7 @@ export default function ContactManagePage() {
   const mapEmbed = useMemo(() => form.mapEmbed?.trim(), [form.mapEmbed]);
   const preview = useMemo(() => ({ ...PREVIEW_FALLBACK, ...form }), [form]);
 
-  if (loading) return <div className="flex items-center justify-center h-64"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#35B5AA]"></div></div>;
+  if (loading) return <div className="flex items-center justify-center h-64"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#D91E26]"></div></div>;
 
   return (
     <div className="space-y-6">
@@ -248,7 +288,7 @@ export default function ContactManagePage() {
           <h1 className="text-2xl font-bold text-gray-900">İletişim Bilgileri</h1>
           <p className="text-gray-500 mt-1">Telefon, adres, sosyal ve harita bilgilerini güncelleyin</p>
         </div>
-        <button onClick={save} disabled={saving} className="bg-[#35B5AA] text-white px-5 py-2.5 rounded-xl font-medium hover:bg-[#2a9a90] transition-colors disabled:opacity-60">
+        <button onClick={save} disabled={saving} className="bg-[#D91E26] text-white px-5 py-2.5 rounded-xl font-medium hover:bg-[#B2151C] transition-colors disabled:opacity-60">
           {saving ? 'Kaydediliyor...' : 'Kaydet'}
         </button>
       </div>
@@ -262,7 +302,7 @@ export default function ContactManagePage() {
                 <label className="block text-sm font-medium text-gray-700">{field.label}</label>
                 {FOOTER_KEYS.includes(field.key) && (
                   <label className="flex items-center gap-1 text-xs text-gray-600">
-                    <input type="checkbox" checked={footerVisible[field.key]} onChange={e => toggleFooterVisible(field.key, e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-[#35B5AA] focus:ring-[#35B5AA]" />
+                    <input type="checkbox" checked={footerVisible[field.key]} onChange={e => toggleFooterVisible(field.key, e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-[#D91E26] focus:ring-[#D91E26]" />
                     Footer
                   </label>
                 )}
@@ -272,7 +312,7 @@ export default function ContactManagePage() {
                 value={form[field.key]}
                 onChange={e => handleChange(field.key, e.target.value)}
                 placeholder={field.placeholder}
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#35B5AA] focus:border-transparent outline-none"
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#D91E26] focus:border-transparent outline-none"
               />
             </div>
           ))}
@@ -284,7 +324,7 @@ export default function ContactManagePage() {
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm text-gray-600">Adres metni</span>
           <label className="flex items-center gap-1 text-xs text-gray-600">
-            <input type="checkbox" checked={footerVisible.address} onChange={e => toggleFooterVisible('address', e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-[#35B5AA] focus:ring-[#35B5AA]" />
+            <input type="checkbox" checked={footerVisible.address} onChange={e => toggleFooterVisible('address', e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-[#D91E26] focus:ring-[#D91E26]" />
             Footer
           </label>
         </div>
@@ -293,7 +333,7 @@ export default function ContactManagePage() {
           onChange={e => handleChange('address', e.target.value)}
           rows={3}
           placeholder={FIELD_CONFIG.find(f => f.key === 'address')?.placeholder}
-          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#35B5AA] focus:border-transparent outline-none resize-none"
+          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#D91E26] focus:border-transparent outline-none resize-none"
         />
       </div>
 
@@ -308,7 +348,7 @@ export default function ContactManagePage() {
                   value={ranges[key]?.start}
                   onChange={e => updateRange(key, { start: e.target.value })}
                   disabled={ranges[key]?.closed}
-                  className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#35B5AA] focus:border-transparent outline-none"
+                  className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#D91E26] focus:border-transparent outline-none"
                 >
                   {TIME_OPTIONS.map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
@@ -317,13 +357,13 @@ export default function ContactManagePage() {
                   value={ranges[key]?.end}
                   onChange={e => updateRange(key, { end: e.target.value })}
                   disabled={ranges[key]?.closed}
-                  className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#35B5AA] focus:border-transparent outline-none"
+                  className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#D91E26] focus:border-transparent outline-none"
                 >
                   {TIME_OPTIONS.map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>
               <label className="flex items-center gap-2 text-sm text-gray-700">
-                <input type="checkbox" checked={ranges[key]?.closed} onChange={e => updateRange(key, { closed: e.target.checked })} className="w-4 h-4 rounded border-gray-300 text-[#35B5AA] focus:ring-[#35B5AA]" />
+                <input type="checkbox" checked={ranges[key]?.closed} onChange={e => updateRange(key, { closed: e.target.checked })} className="w-4 h-4 rounded border-gray-300 text-[#D91E26] focus:ring-[#D91E26]" />
                 Kapalı
               </label>
             </div>
@@ -338,7 +378,7 @@ export default function ContactManagePage() {
             <p className="text-sm text-gray-500">Footer'da iletişim bloğunu göster/gizle</p>
           </div>
           <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
-            <input type="checkbox" checked={showFooterContact} onChange={e => setShowFooterContact(e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-[#35B5AA] focus:ring-[#35B5AA]" />
+            <input type="checkbox" checked={showFooterContact} onChange={e => setShowFooterContact(e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-[#D91E26] focus:ring-[#D91E26]" />
             Footer'da göster
           </label>
         </div>
@@ -350,7 +390,7 @@ export default function ContactManagePage() {
             onChange={e => setFooterBrandText(e.target.value)}
             rows={3}
             placeholder={FOOTER_BRAND_FALLBACK}
-            className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#35B5AA] focus:border-transparent outline-none resize-none"
+            className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#D91E26] focus:border-transparent outline-none resize-none"
           />
         </div>
       </div>
@@ -365,7 +405,7 @@ export default function ContactManagePage() {
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-sm font-medium text-gray-700">{field.label}</label>
                   <label className="flex items-center gap-1 text-xs text-gray-600">
-                    <input type="checkbox" checked={footerVisible[field.key]} onChange={e => toggleFooterVisible(field.key, e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-[#35B5AA] focus:ring-[#35B5AA]" />
+                    <input type="checkbox" checked={footerVisible[field.key]} onChange={e => toggleFooterVisible(field.key, e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-[#D91E26] focus:ring-[#D91E26]" />
                     Footer
                   </label>
                 </div>
@@ -374,11 +414,41 @@ export default function ContactManagePage() {
                   value={form[field.key]}
                   onChange={e => handleChange(field.key, e.target.value)}
                   placeholder={field.placeholder}
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#35B5AA] focus:border-transparent outline-none"
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#D91E26] focus:border-transparent outline-none"
                 />
               </div>
             );
           })}
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-lg font-semibold text-gray-900">WhatsApp Widget &amp; Teklif Yönlendirme</h2>
+            <p className="text-sm text-gray-500">Sağ alttaki WhatsApp butonu ve iletişim formu yönlendirme ayarları</p>
+          </div>
+          <button onClick={saveWpSettings} disabled={savingWp} className="bg-[#D91E26] text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-[#B2151C] disabled:opacity-60">
+            {savingWp ? 'Kaydediliyor...' : 'WhatsApp Kaydet'}
+          </button>
+        </div>
+        <div className="grid md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">WhatsApp Numarası (Ülke kodu ile)</label>
+            <input value={wpPhone} onChange={e => setWpPhone(e.target.value)} placeholder="905xxxxxxxxx" className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#D91E26] focus:border-transparent outline-none" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Firma Adı (Widget Başlığı)</label>
+            <input value={wpBusinessName} onChange={e => setWpBusinessName(e.target.value)} placeholder="TRAKYA İSKELE METAL" className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#D91E26] focus:border-transparent outline-none" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Karşılama Mesajı</label>
+            <textarea value={wpWelcome} onChange={e => setWpWelcome(e.target.value)} rows={3} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#D91E26] focus:border-transparent outline-none resize-none" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Otomatik Mesaj Şablonu</label>
+            <textarea value={wpMessage} onChange={e => setWpMessage(e.target.value)} rows={3} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#D91E26] focus:border-transparent outline-none resize-none" />
+          </div>
         </div>
       </div>
 
@@ -391,7 +461,7 @@ export default function ContactManagePage() {
           value={form.mapEmbed}
           onChange={e => handleChange('mapEmbed', e.target.value)}
           placeholder="https://www.google.com/maps/embed?..."
-          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#35B5AA] focus:border-transparent outline-none mb-4"
+          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#D91E26] focus:border-transparent outline-none mb-4"
         />
         {mapEmbed ? (
           <div className="rounded-xl overflow-hidden border border-gray-100">
@@ -405,7 +475,7 @@ export default function ContactManagePage() {
       {/* Önizleme: canlı olarak Contact bileşeni görünümü */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
         <div className="text-center max-w-3xl mx-auto mb-10">
-          <h2 className="text-3xl font-bold text-gray-900 mb-3">Bize <span className="text-[#35B5AA]">Ulaşın</span></h2>
+          <h2 className="text-3xl font-bold text-gray-900 mb-3">Bize <span className="text-[#D91E26]">Ulaşın</span></h2>
           <p className="text-gray-600">Formda yaptığınız değişiklikler burada canlı önizlenir</p>
         </div>
 
@@ -424,12 +494,12 @@ export default function ContactManagePage() {
           {/* Info cards preview */}
           <div className="space-y-6">
             <div className="grid sm:grid-cols-2 gap-4">
-              <div className="bg-gradient-to-br from-[#35B5AA] to-[#2a9a90] rounded-2xl p-5 text-white">
+              <div className="bg-gradient-to-br from-[#D91E26] to-[#B2151C] rounded-2xl p-5 text-white">
                 <h4 className="font-semibold text-lg mb-2">Telefon</h4>
                 <p className="text-white/80">{preview.phone}</p>
                 {preview.phone2 && <p className="text-white/80">{preview.phone2}</p>}
               </div>
-              <div className="bg-gradient-to-br from-[#FF7B54] to-[#e66a45] rounded-2xl p-5 text-white">
+              <div className="bg-gradient-to-br from-[#111317] to-[#1E222B] rounded-2xl p-5 text-white">
                 <h4 className="font-semibold text-lg mb-2">E-posta</h4>
                 <p className="text-white/80">{preview.email}</p>
                 {preview.email2 && <p className="text-white/80">{preview.email2}</p>}
@@ -450,7 +520,7 @@ export default function ContactManagePage() {
                     <span className="font-semibold text-gray-800">{preview[key] || '—'}</span>
                   </div>
                 ))}
-                <div className="flex justify-between items-center py-2"><span className="text-[#35B5AA] font-medium">Acil Servis</span><span className="font-semibold text-[#35B5AA]">7/24</span></div>
+                <div className="flex justify-between items-center py-2"><span className="text-[#D91E26] font-medium">Şantiye Destek Hattı</span><span className="font-semibold text-[#D91E26]">7/24</span></div>
               </div>
             </div>
           </div>

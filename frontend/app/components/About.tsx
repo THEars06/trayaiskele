@@ -18,24 +18,24 @@ interface AboutFeature {
 }
 
 const DEFAULT_CONTENT = {
-  heroTitle: 'Neden Pet Town?',
+  heroTitle: 'Neden Trakya İskele Metal?',
   heroDescription:
-    "2014'ten bu yana evcil dostlarınıza profesyonel, sevgi dolu bakım sunuyoruz. Modern ekipmanlarımız ve uzman kadromuzla yanınızdayız.",
-  heroImage: '/C4DD5F22-71C2-45DA-AFFE-41D77A9C4E6F.jpg',
+    'İnşaat ve endüstri projelerinde iş güvenliğini en üst seviyeye taşıyan, TS EN 12810 / 12811 standartlarına uygun galvanizli iskele sistemlerimizle Trakya ve Marmara genelinde çözüm ortağınızız.',
+  heroImage: '/img/scaffolding-about.jpg',
 };
 
-const fallbackStats = [
-  { id: '1', number: '10+', label: 'Yıllık Deneyim', order: 1 },
-  { id: '2', number: '5000+', label: 'Mutlu Hasta', order: 2 },
-  { id: '3', number: '15+', label: 'Uzman Hekim', order: 3 },
-  { id: '4', number: '24/7', label: 'Acil Hizmet', order: 4 },
+const fallbackStats: AboutStat[] = [
+  { id: '1', number: '15+', label: 'Yıllık Tecrübe', order: 1 },
+  { id: '2', number: '500+', label: 'Tamamlanan Proje', order: 2 },
+  { id: '3', number: '100K+ m²', label: 'İskele Stoğu', order: 3 },
+  { id: '4', number: '%100', label: 'İş Güvenliği', order: 4 },
 ];
 
-const fallbackFeatures = [
-  { id: '1', title: 'Uzman Kadro', description: 'Deneyimli veteriner hekimler', order: 1 },
-  { id: '2', title: 'Kaliteli Hizmet', description: 'Uluslararası standartlar', order: 2 },
-  { id: '3', title: 'Sevgi Dolu Bakım', description: 'Her hasta bizim için özel', order: 3 },
-  { id: '4', title: 'Modern Ekipman', description: 'Son teknoloji cihazlar', order: 4 },
+const fallbackFeatures: AboutFeature[] = [
+  { id: '1', title: 'TSE & EN Sertifikalı Malzeme', description: 'Sıcak daldırma galvanizli, yüksek dayanımlı ve periyodik bakımlı iskele ekipmanları', order: 1 },
+  { id: '2', title: 'Hızlı Lojistik & Zamanında Teslim', description: 'Geniş stok kapasitemiz ve kendi araç filomuzla şantiyenize kesintisiz sevkiyat', order: 2 },
+  { id: '3', title: 'Uzman Kurulum & Söküm Ekibi', description: 'MYK belgeli montaj ustaları ile hızlı, eksiksiz ve güvenli kurulum hizmeti', order: 3 },
+  { id: '4', title: 'Esnek Kiralama Modelleri', description: 'Günlük, haftalık ve aylık şantiye planına özel ekonomik kiralama seçenekleri', order: 4 },
 ];
 
 const About = () => {
@@ -51,107 +51,124 @@ const About = () => {
     return (
       <>
         {first ? `${first} ` : ''}
-        <span className="text-[#35B5AA]">{last}</span>
+        <span className="text-[#D91E26]">{last}</span>
       </>
     );
   };
 
   useEffect(() => {
     fetch(`${API_BASE}/about/stats`)
-      .then(res => res.json())
-      .then(data => { if (Array.isArray(data) && data.length > 0) setStats(data); })
-      .catch(() => {});
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) setStats(data);
+      })
+      .catch(() => { });
+
     fetch(`${API_BASE}/about/features`)
-      .then(res => res.json())
-      .then(data => { if (Array.isArray(data) && data.length > 0) setFeatures(data); })
-      .catch(() => {});
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) setFeatures(data);
+      })
+      .catch(() => { });
+
     fetch(`${API_BASE}/contact-info`)
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         if (!Array.isArray(data)) return;
         const map: Record<string, string> = {};
-        data.forEach((item: any) => { map[item.key] = item.value; });
+        data.forEach((item: { key: string; value: string }) => {
+          map[item.key] = item.value;
+        });
         setContent({
           heroTitle: map['about.heroTitle'] || DEFAULT_CONTENT.heroTitle,
           heroDescription: map['about.heroDescription'] || DEFAULT_CONTENT.heroDescription,
           heroImage: map['about.heroImage'] || DEFAULT_CONTENT.heroImage,
         });
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
-  return (
-    <section id="about" className="pt-16 sm:pt-24 lg:pt-32 pb-16 sm:pb-20 bg-white overflow-hidden">
-      <div className="container mx-auto px-4 sm:px-6">
-        <div className="grid lg:grid-cols-2 gap-10 sm:gap-12 lg:gap-16 items-center">
-          {/* Left - Image */}
-          <div className="relative pt-4 sm:pt-8 lg:pt-16 pb-16 sm:pb-20 lg:pb-0 flex justify-center lg:justify-start">
-            <div className="relative w-full max-w-sm sm:max-w-md lg:max-w-lg">
-              <div className="relative aspect-square rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl">
-                <img src={getImageSrc(content.heroImage)} alt="Pet Town Veteriner Ekibi" className="w-full h-full object-cover" />
-              </div>
-              
-              
-              <div className="absolute inset-0 -z-10 translate-x-4 translate-y-4 sm:translate-x-6 sm:translate-y-6 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#35B5AA]/20 to-[#35B5AA]/5 pointer-events-none" />
 
-              {/* Stats Bar — görsel genişliğine göre ortalı */}
-              <div className="absolute -bottom-2 sm:-bottom-4 lg:-bottom-8 left-1/2 -translate-x-1/2 w-[92%] sm:w-[88%]">
-                <div className="bg-white rounded-2xl shadow-2xl p-3 sm:p-5 grid grid-cols-4 gap-1 sm:gap-2 border border-gray-100">
-                {stats.map((stat, index) => (
-                  <div key={index} className="text-center">
-                    <div className="text-sm sm:text-lg font-bold text-[#35B5AA]">{stat.number}</div>
-                    <div className="text-[9px] sm:text-[10px] text-gray-500 leading-tight">{stat.label}</div>
-                  </div>
-                ))}
+  return (
+    <section id="about" className="pt-16 sm:pt-24 lg:pt-28 pb-20 sm:pb-24 bg-white overflow-hidden">
+      <div className="container mx-auto px-4 sm:px-6">
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          {/* Left - Visual + Dark Stats Bar */}
+          <div className="relative pt-4 pb-16 sm:pb-20 lg:pb-0 flex justify-center lg:justify-start">
+            <div className="relative w-full max-w-md lg:max-w-lg">
+              <div className="relative aspect-square rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-gray-100 bg-[#111317]">
+                <img
+                  src={getImageSrc(content.heroImage)}
+                  alt="TRAKYA İSKELE METAL Depo ve Mühendislik"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#111317]/50 via-transparent to-transparent" />
+              </div>
+
+              {/* Architectural Accent Frame */}
+              <div className="absolute inset-0 -z-10 translate-x-4 translate-y-4 sm:translate-x-6 sm:translate-y-6 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#D91E26]/20 to-[#111317]/10 pointer-events-none" />
+
+              {/* Stats Bar */}
+              <div className="absolute -bottom-6 sm:-bottom-8 left-1/2 -translate-x-1/2 w-[94%] sm:w-[92%]">
+                <div className="bg-[#111317] text-white rounded-2xl shadow-2xl p-4 sm:p-5 grid grid-cols-4 gap-2 border border-white/10">
+                  {stats.map((stat, index) => (
+                    <div key={stat.id || index} className="text-center border-r border-white/10 last:border-r-0 px-1">
+                      <div className="text-sm sm:text-lg font-extrabold text-[#D91E26]">{stat.number}</div>
+                      <div className="text-[10px] sm:text-xs text-gray-300 leading-tight mt-0.5">{stat.label}</div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
           </div>
 
           {/* Right - Content */}
-          <div className="pt-8 sm:pt-12 lg:pt-0">
-            {/* Badge */}
-            <div className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 bg-[#35B5AA]/5 border border-[#35B5AA]/20 rounded-full mb-4 sm:mb-6">
-              <span className="w-2 h-2 bg-[#35B5AA] rounded-full animate-pulse"></span>
-              <span className="text-sm sm:text-base lg:text-lg font-semibold text-[#35B5AA]">Hakkımızda</span>
+          <div className="pt-8 lg:pt-0">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#D91E26]/10 border border-[#D91E26]/20 rounded-full mb-5">
+              <span className="w-2 h-2 bg-[#D91E26] rounded-full animate-pulse" />
+              <span className="text-xs sm:text-sm font-semibold text-[#D91E26] uppercase tracking-wider">Kurumsal</span>
             </div>
 
-            {/* Title */}
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 sm:mb-6 leading-tight">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-[#111317] mb-5 leading-tight">
               {renderTitle()}
             </h2>
 
-            {/* Description */}
-            <p className="text-base sm:text-lg text-gray-600 leading-relaxed mb-6 sm:mb-10">{content.heroDescription}</p>
+            <p className="text-base sm:text-lg text-gray-600 leading-relaxed mb-8">
+              {content.heroDescription}
+            </p>
 
             {/* Features List */}
-            <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-10">
+            <div className="space-y-4 mb-9">
               {features.map((feature, index) => (
-                <div
-                  key={index}
-                  className="flex items-start gap-3 sm:gap-4"
-                >
-                  <div className="mt-1 w-6 h-6 rounded-full bg-[#35B5AA]/10 flex items-center justify-center flex-shrink-0">
-                    <svg className="w-3.5 h-3.5 text-[#35B5AA]" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                <div key={feature.id || index} className="flex items-start gap-4">
+                  <div className="mt-1 w-7 h-7 rounded-lg bg-[#D91E26]/10 flex items-center justify-center flex-shrink-0">
+                    <svg className="w-4 h-4 text-[#D91E26]" fill="currentColor" viewBox="0 0 20 20">
+                      <path
+                        fillRule="evenodd"
+                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                        clipRule="evenodd"
+                      />
                     </svg>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h4 className="font-semibold text-gray-800 text-base sm:text-lg mb-1">{feature.title}</h4>
+                    <h4 className="font-bold text-[#111317] text-base sm:text-lg mb-0.5">{feature.title}</h4>
                     <p className="text-sm sm:text-base text-gray-500">{feature.description}</p>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* CTA Button */}
-            <button className="group inline-flex items-center gap-3 bg-[#35B5AA] text-white px-5 sm:px-6 py-2 rounded-full font-semibold shadow-lg shadow-black/10 transition-all duration-300 text-sm sm:text-base">
-              Bizi Tanıyın
-              <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors">
+            {/* CTA */}
+            <a
+              href="#contact"
+              className="group inline-flex items-center gap-3 bg-[#D91E26] hover:bg-[#B2151C] text-white px-6 py-3.5 rounded-xl font-semibold shadow-lg shadow-[#D91E26]/25 transition-all duration-300 text-sm sm:text-base"
+            >
+              <span>Bizimle İletişime Geçin</span>
+              <span className="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
               </span>
-            </button>
+            </a>
           </div>
         </div>
       </div>

@@ -19,9 +19,9 @@ interface Settings {
 
 const DEFAULT_SETTINGS: Settings = {
   phone: '',
-  message: 'Merhaba! Size ulaşmak istiyorum.\nAd: {name}\nTelefon: {phone}\nTarih: {date} {time}\nMesaj: {note}',
-  businessName: 'PetTown',
-  welcomeMessages: ['Merhaba! 👋 Size nasıl yardımcı olabiliriz? Bilgilerinizi bırakın, hemen dönelim.'],
+  message: 'Merhaba! İskele kiralama hakkında bilgi almak istiyorum.\nAd: {name}\nTelefon: {phone}\nTarih: {date} {time}\nMesaj: {note}',
+  businessName: 'TRAKYA İSKELE METAL',
+  welcomeMessages: ['Merhaba! İskele kiralama ve proje teklifi için bilgilerinizi bırakın, hemen dönüş yapalım.'],
 };
 
 export default function WhatsAppButton() {
@@ -33,12 +33,24 @@ export default function WhatsAppButton() {
   const [sending, setSending] = useState(false);
   const widgetRef = useRef<HTMLDivElement>(null);
 
+  const normalizeWaPhone = (raw: string) => {
+    const digits = (raw || '').replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits.length === 11 && digits.startsWith('0')) return `90${digits.slice(1)}`;
+    if (digits.length === 10 && digits.startsWith('5')) return `90${digits}`;
+    return digits;
+  };
+
   useEffect(() => {
-    fetch(`${API_BASE}/site-settings`)
-      .then((r) => r.json())
-      .then((list: { key: string; value: string }[]) => {
-        const get = (k: string) => list.find((s) => s.key === k)?.value ?? '';
-        const phone = get('wp_phone').replace(/\D/g, '') || DEFAULT_SETTINGS.phone;
+    Promise.all([
+      fetch(`${API_BASE}/site-settings`).then((r) => r.json()).catch(() => []),
+      fetch(`${API_BASE}/contact-info`).then((r) => r.json()).catch(() => []),
+    ])
+      .then(([list, contactList]: [{ key: string; value: string }[], { key: string; value: string }[]]) => {
+        const get = (k: string) => (Array.isArray(list) ? list.find((s) => s.key === k)?.value ?? '' : '');
+        const getContact = (k: string) => (Array.isArray(contactList) ? contactList.find((s) => s.key === k)?.value ?? '' : '');
+        const phone =
+          normalizeWaPhone(get('wp_phone') || getContact('whatsapp') || getContact('phone')) || DEFAULT_SETTINGS.phone;
         const message = get('wp_message') || DEFAULT_SETTINGS.message;
         const businessName = get('business_name') || DEFAULT_SETTINGS.businessName;
         const rawWelcome = get('wp_welcome_messages');

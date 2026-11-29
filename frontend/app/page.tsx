@@ -1,18 +1,23 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import dynamic from 'next/dynamic';
 import { API_BASE } from '@/lib/api';
+import Hero from './components/Hero';
+import Services from './components/Services';
+import Calculator from './components/Calculator';
+import About from './components/About';
+import Faq from './components/Faq';
+import Testimonials from './components/Testimonials';
+import Contact from './components/Contact';
 
 const componentMap: Record<string, React.ComponentType> = {
-  Hero: dynamic(() => import('./components/Hero')),
-  About: dynamic(() => import('./components/About')),
-  Services: dynamic(() => import('./components/Services')),
-  Faq: dynamic(() => import('./components/Faq')),
-  Blog: dynamic(() => import('./components/Blog')),
-  Team: dynamic(() => import('./components/Team')),
-  Testimonials: dynamic(() => import('./components/Testimonials')),
-  Contact: dynamic(() => import('./components/Contact')),
+  Hero,
+  Services,
+  Calculator,
+  About,
+  Faq,
+  Testimonials,
+  Contact,
 };
 
 interface HomeSection {
@@ -22,40 +27,38 @@ interface HomeSection {
   isActive: boolean;
 }
 
+const DEFAULT_SECTIONS: HomeSection[] = [
+  { id: '1', component: 'Hero', order: 1, isActive: true },
+  { id: '2', component: 'Services', order: 2, isActive: true },
+  { id: '3', component: 'Calculator', order: 3, isActive: true },
+  { id: '4', component: 'About', order: 4, isActive: true },
+  { id: '5', component: 'Faq', order: 5, isActive: true },
+  { id: '6', component: 'Testimonials', order: 6, isActive: true },
+  { id: '7', component: 'Contact', order: 7, isActive: true },
+];
+
 export default function Home() {
-  const [sections, setSections] = useState<HomeSection[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [sections, setSections] = useState<HomeSection[]>(DEFAULT_SECTIONS);
 
   useEffect(() => {
     fetch(`${API_BASE}/home-sections/active`)
       .then((res) => res.json())
       .then((data) => {
-        setSections(data);
-        setLoading(false);
+        if (Array.isArray(data) && data.length > 0) {
+          const filtered = data.filter((s: HomeSection) => Boolean(componentMap[s.component]));
+          if (filtered.length > 0) {
+            const hasCalculator = filtered.some((s: HomeSection) => s.component === 'Calculator');
+            if (!hasCalculator) {
+              const servicesIdx = filtered.findIndex((s: HomeSection) => s.component === 'Services');
+              const insertAt = servicesIdx >= 0 ? servicesIdx + 1 : 1;
+              filtered.splice(insertAt, 0, { id: 'calc-auto', component: 'Calculator', order: insertAt + 1, isActive: true });
+            }
+            setSections(filtered);
+          }
+        }
       })
-      .catch(() => {
-        setSections([
-          { id: '1', component: 'Hero', order: 1, isActive: true },
-          { id: '2', component: 'About', order: 2, isActive: true },
-          { id: '3', component: 'Faq', order: 3, isActive: true },
-          { id: '4', component: 'Blog', order: 4, isActive: true },
-          { id: '5', component: 'Testimonials', order: 5, isActive: true },
-          { id: '6', component: 'Contact', order: 6, isActive: true },
-        ]);
-        setLoading(false);
-      });
+      .catch(() => {});
   }, []);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <svg className="animate-spin h-8 w-8 text-[var(--primary)]" viewBox="0 0 24 24">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-        </svg>
-      </div>
-    );
-  }
 
   return (
     <>

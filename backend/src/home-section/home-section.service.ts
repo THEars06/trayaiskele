@@ -41,14 +41,13 @@ export class HomeSectionService {
 
     await this.prisma.homeSection.createMany({
       data: [
-        { component: 'Hero', title: 'Hero Banner', order: 1, isActive: true },
-        { component: 'About', title: 'Hakkimizda', order: 2, isActive: true },
-        { component: 'Services', title: 'Hizmetler', order: 3, isActive: true },
-        { component: 'Faq', title: 'SSS', order: 4, isActive: true },
-        { component: 'Blog', title: 'Blog', order: 5, isActive: true },
-        { component: 'Team', title: 'Ekibimiz', order: 6, isActive: true },
-        { component: 'Testimonials', title: 'Yorumlar', order: 7, isActive: true },
-        { component: 'Contact', title: 'Iletisim', order: 8, isActive: true },
+        { component: 'Hero', title: 'Hero Vitrin', order: 1, isActive: true },
+        { component: 'Services', title: 'Sistemler & Hizmetler', order: 2, isActive: true },
+        { component: 'Calculator', title: 'İskele Hesaplama', order: 3, isActive: true },
+        { component: 'About', title: 'Kurumsal / Hakkımızda', order: 4, isActive: true },
+        { component: 'Faq', title: 'Sıkça Sorulan Sorular', order: 5, isActive: true },
+        { component: 'Testimonials', title: 'Referans & Yorumlar', order: 6, isActive: true },
+        { component: 'Contact', title: 'Teklif & İletişim', order: 7, isActive: true },
       ],
     });
 

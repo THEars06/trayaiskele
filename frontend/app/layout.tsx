@@ -5,12 +5,14 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import WhatsAppButton from "./components/WhatsAppButton";
 import { headers } from "next/headers";
-import { createSeoMetadata, organizationJsonLd, siteConfig } from "./seo";
+import { API_BASE } from "@/lib/api";
+import { buildStructuredData, createSeoMetadata, siteConfig } from "./seo";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
+  themeColor: "#111317",
 };
 
 const poppins = Poppins({
@@ -21,16 +23,54 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   ...createSeoMetadata({
-    title: "Pet Town Veteriner Kliniği | Evcil Hayvanlarınız Emin Ellerde",
-    description: "Pet Town Veteriner Kliniği olarak evcil hayvanlarınızın sağlığı ve mutluluğu için profesyonel ve sevgi dolu bakım sunuyoruz.",
+    title: "TRAKYA İSKELE METAL | Güvenlikli İskele Kiralama & Kalıp Sistemleri",
+    description:
+      "TRAKYA İSKELE METAL; Tekirdağ, Çorlu, Çerkezköy, Edirne, Kırklareli ve Marmara genelinde TS EN 12810 / 12811 sertifikalı dış cephe iskelesi, flanşlı iskele ve kalıp altı iskele kiralama, kurulum ve mühendislik çözümleri sunar.",
     path: "/",
   }),
   applicationName: siteConfig.name,
   authors: [{ name: siteConfig.name }],
   creator: siteConfig.name,
   publisher: siteConfig.name,
-  category: "Veteriner Kliniği",
+  category: "İnşaat & İskele Kiralama",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [{ url: "/icon.png", type: "image/png" }],
+    apple: [{ url: "/icon.png", type: "image/png" }],
+  },
 };
+
+async function fetchJsonLd() {
+  try {
+    const [contactRes, servicesRes, faqRes] = await Promise.all([
+      fetch(`${API_BASE}/contact-info`, { next: { revalidate: 300 } }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      fetch(`${API_BASE}/services`, { next: { revalidate: 300 } }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      fetch(`${API_BASE}/faq`, { next: { revalidate: 300 } }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+    ]);
+
+    const map: Record<string, string> = {};
+    if (Array.isArray(contactRes)) {
+      contactRes.forEach((item: { key: string; value: string }) => {
+        if (item.value) map[item.key] = item.value;
+      });
+    }
+
+    return buildStructuredData({
+      phone: map.phone,
+      email: map.email,
+      address: map.address,
+      sameAs: [map.instagram, map.facebook, map.twitter].filter(Boolean),
+      services: Array.isArray(servicesRes)
+        ? servicesRes.filter((s: { isActive?: boolean }) => s.isActive !== false)
+        : undefined,
+      faqs: Array.isArray(faqRes)
+        ? faqRes.filter((f: { isActive?: boolean }) => f.isActive !== false)
+        : undefined,
+    });
+  } catch {
+    return buildStructuredData();
+  }
+}
 
 export default async function RootLayout({
   children,
@@ -40,26 +80,26 @@ export default async function RootLayout({
   const headersList = await headers();
   const pathname = headersList.get("x-next-pathname") || "";
   const isPanel = pathname.startsWith("/panel");
+  const jsonLd = isPanel ? null : await fetchJsonLd();
 
   return (
     <html lang="tr" className="scroll-smooth">
-      <body className={`${poppins.variable} font-sans antialiased`}>
+      <body className={`${poppins.variable} font-sans antialiased bg-white text-[#111317]`}>
         {!isPanel && <Navbar />}
-        <main className={!isPanel ? "min-h-screen pt-20 lg:pt-24" : ""}>
+        <main className={!isPanel ? "min-h-screen" : ""}>
           {children}
         </main>
         {!isPanel && <Footer />}
-        {!isPanel && (
+        {!isPanel && jsonLd && (
           <script
             type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
           />
         )}
-        
+
         {/* WhatsApp Floating Button — bileşen kendi içinde panel kontrolü yapar */}
         <WhatsAppButton />
       </body>
     </html>
   );
 }
-

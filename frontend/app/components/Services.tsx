@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { API_BASE, getImageSrc } from '@/lib/api';
 
@@ -14,35 +13,91 @@ interface ServiceItem {
 }
 
 const DEFAULT_CONTENT = {
-  title: 'Dostlarınız İçin En İyi Bakım',
-  subtitle: "Pet Town'da evcil hayvanlarınız için kapsamlı veteriner hizmetleri sunuyoruz. Modern ekipmanlar ve uzman kadromuzla yanınızdayız.",
+  title: 'İskele & Kalıp Kiralama Sistemlerimiz',
+  subtitle:
+    'TRAKYA İSKELE METAL olarak konut, ticari yapı ve endüstriyel projeleriniz için sertifikalı, güvenli ve ekonomik iskele kiralama çözümleri sunuyoruz.',
 };
 
-const fallbackServices = [
-  { id: '1', title: 'Genel Muayene', description: 'Kapsamlı sağlık kontrolü ve erken teşhis için düzenli muayene hizmetleri.', image: '/C4DD5F22-71C2-45DA-AFFE-41D77A9C4E6F.jpg', order: 1, isActive: true },
-  { id: '2', title: 'Aşılama', description: 'Evcil hayvanlarınızı hastalıklardan koruyan güncel aşı programları.', image: '/C4DD5F22-71C2-45DA-AFFE-41D77A9C4E6F.jpg', order: 2, isActive: true },
-  { id: '3', title: 'Diş Bakımı', description: 'Profesyonel diş temizliği ve ağız sağlığı hizmetleri.', image: '/C4DD5F22-71C2-45DA-AFFE-41D77A9C4E6F.jpg', order: 3, isActive: true },
-  { id: '4', title: 'Laboratuvar', description: 'Kan testleri, idrar analizleri ve diğer tanı testleri.', image: '/C4DD5F22-71C2-45DA-AFFE-41D77A9C4E6F.jpg', order: 4, isActive: true },
-  { id: '5', title: 'Cerrahi Operasyonlar', description: 'Sterilizasyon, kısırlaştırma ve diğer cerrahi müdahaleler.', image: '/C4DD5F22-71C2-45DA-AFFE-41D77A9C4E6F.jpg', order: 5, isActive: true },
-  { id: '6', title: 'Acil Servis', description: '7/24 acil durumlar için hazır veteriner hekimlerimiz.', image: '/C4DD5F22-71C2-45DA-AFFE-41D77A9C4E6F.jpg', order: 6, isActive: true },
+const fallbackServices: ServiceItem[] = [
+  {
+    id: '1',
+    title: 'Güvenlikli Dış Cephe İskelesi (H Tipi)',
+    description:
+      'TS EN 12810 belgeli, hızlı kurulumlu, çift korkuluklu ve çelik yürüme platformlu dış cephe çalışma iskelesi kiralama.',
+    image: '/img/scaffolding-facade.jpg',
+    order: 1,
+    isActive: true,
+  },
+  {
+    id: '2',
+    title: 'Flanşlı (Ringlock) İskele Sistemleri',
+    description:
+      'Endüstriyel tesisler, rafineriler ve karmaşık mimari cepheler için çok yönlü bağlantı imkanı sunan modüler flanşlı iskele.',
+    image: '/img/scaffolding-ringlock.jpg',
+    order: 2,
+    isActive: true,
+  },
+  {
+    id: '3',
+    title: 'Kalıp Altı Ağır Yük İskelesi',
+    description:
+      'Köprü, viyadük, yüksek tavanlı döşeme ve kiriş betonları için yüksek taşıma kapasiteli kalıp altı taşıyıcı iskele sistemleri.',
+    image: '/img/scaffolding-shoring.jpg',
+    order: 3,
+    isActive: true,
+  },
+  {
+    id: '4',
+    title: 'Teleskopik Dikme & Kiriş Sistemleri',
+    description:
+      'Farklı kat yüksekliklerine kolayca ayarlanabilen galvanizli teleskopik dikmeler ve H20 ahşap kiriş kiralama çözümleri.',
+    image: '/img/scaffolding-props.jpg',
+    order: 4,
+    isActive: true,
+  },
+  {
+    id: '5',
+    title: 'Mobil Tekerlekli İskele Kiralama',
+    description:
+      'İç ve dış mekan bakım, montaj ve tesisat işleri için kilitlenebilir tekerlekli, pratik ve güvenli mobil çalışma kuleleri.',
+    image: '/img/scaffolding-mobile.jpg',
+    order: 5,
+    isActive: true,
+  },
+  {
+    id: '6',
+    title: 'Kurulum, Söküm & Mühendislik Desteği',
+    description:
+      'Mesleki yeterlilik belgeli saha ekiplerimizle proje çizimi, statik hesap, nakliye, montaj ve demontaj hizmetleri.',
+    image: '/img/scaffolding-about.jpg',
+    order: 6,
+    isActive: true,
+  },
 ];
 
 const Services = () => {
   const [services, setServices] = useState<ServiceItem[]>(fallbackServices);
   const [content, setContent] = useState(DEFAULT_CONTENT);
-  const visibleServices = services.slice(0, 3);
 
   useEffect(() => {
     fetch(`${API_BASE}/services`)
-      .then(res => res.json())
-      .then(data => { if (Array.isArray(data) && data.length > 0) setServices(data); })
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          const active = data.filter((s: ServiceItem) => s.isActive !== false);
+          if (active.length > 0) setServices(active);
+        }
+      })
       .catch(() => {});
+
     fetch(`${API_BASE}/contact-info`)
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         if (!Array.isArray(data)) return;
         const map: Record<string, string> = {};
-        data.forEach((item: any) => { map[item.key] = item.value; });
+        data.forEach((item: { key: string; value: string }) => {
+          map[item.key] = item.value;
+        });
         setContent({
           title: map['services.title'] || DEFAULT_CONTENT.title,
           subtitle: map['services.subtitle'] || DEFAULT_CONTENT.subtitle,
@@ -50,46 +105,86 @@ const Services = () => {
       })
       .catch(() => {});
   }, []);
+
+  const visibleServices = services.slice(0, 6);
+
   return (
-    <section id="services" className="section bg-gray-50">
+    <section id="services" className="section bg-[#F8FAFC]">
       <div className="container">
         {/* Section Header */}
-        <div className="text-center mb-8 sm:mb-12">
-          <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-[#35B5AA]/10 text-[#35B5AA] font-semibold rounded-full text-xs sm:text-sm mb-3 sm:mb-4">
-            HİZMETLERİMİZ
+        <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#D91E26]/10 text-[#D91E26] font-semibold rounded-full text-xs sm:text-sm tracking-wider uppercase mb-4">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#D91E26]" />
+            SİSTEMLER &amp; HİZMETLER
           </span>
-          <h2 className="section-title">
-            {content.title}
-          </h2>
-          <p className="section-subtitle max-w-3xl mx-auto">
-            {content.subtitle}
-          </p>
+          <h2 className="section-title text-[#111317]">{content.title}</h2>
+          <p className="section-subtitle">{content.subtitle}</p>
         </div>
 
         {/* Services Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {visibleServices.map((service, index) => (
-            <div key={service.id || index} className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gray-50 border border-gray-100 overflow-hidden flex items-center justify-center flex-shrink-0">
-                  {service.image ? (
-                    <img src={getImageSrc(service.image)} alt={service.title} className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="text-gray-300 text-xs">Logo</span>
-                  )}
-                </div>
-                <h3 className="text-sm sm:text-base font-semibold text-gray-800 break-words min-w-0 flex-1">{service.title}</h3>
+            <div
+              key={service.id || index}
+              className="group bg-white rounded-2xl border border-gray-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:border-[#D91E26]/30 hover:-translate-y-1.5 transition-all duration-300 flex flex-col"
+            >
+              {/* Image */}
+              <div className="relative h-52 bg-[#111317] overflow-hidden">
+                {service.image ? (
+                  <img
+                    src={getImageSrc(service.image)}
+                    alt={service.title}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-[#181B22] text-gray-500 text-sm font-medium">
+                    TRAKYA İSKELE METAL
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#111317]/75 via-transparent to-transparent" />
+                <span className="absolute top-4 left-4 inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#D91E26] text-white font-bold text-xs shadow-lg">
+                  0{index + 1}
+                </span>
               </div>
-              <p className="text-sm text-gray-600 leading-relaxed break-words">{service.description}</p>
+
+              {/* Body */}
+              <div className="p-6 flex flex-col flex-grow">
+                <h3 className="text-lg font-bold text-[#111317] mb-2.5 group-hover:text-[#D91E26] transition-colors break-words">
+                  {service.title}
+                </h3>
+                <p className="text-sm text-gray-600 leading-relaxed mb-5 flex-grow break-words">
+                  {service.description}
+                </p>
+                <a
+                  href="#contact"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#D91E26] hover:text-[#B2151C] group/link pt-3 border-t border-gray-100"
+                >
+                  <span>Kiralama Teklifi Al</span>
+                  <svg
+                    className="w-4 h-4 transition-transform group-hover/link:translate-x-1"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                  </svg>
+                </a>
+              </div>
             </div>
           ))}
         </div>
 
-        <div className="flex justify-center mt-8 sm:mt-10">
-          <Link href="/services" className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#35B5AA] rounded-xl hover:bg-[#2a9a90] transition-colors">
-            Daha fazla hizmet
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
-          </Link>
+        {/* Bottom CTA */}
+        <div className="flex justify-center mt-12">
+          <a
+            href="#contact"
+            className="inline-flex items-center gap-3 px-7 py-3.5 text-sm sm:text-base font-semibold text-white bg-[#111317] hover:bg-[#D91E26] rounded-xl shadow-lg transition-all duration-300"
+          >
+            <span>Projeniz İçin Özel Teklif İsteyin</span>
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </a>
         </div>
       </div>
     </section>

@@ -1,135 +1,120 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { usePathname } from 'next/navigation';
 import Image from 'next/image';
-import Link from 'next/link';
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [showAnimatedLogo, setShowAnimatedLogo] = useState(true);
-  const pathname = usePathname();
-
-  // Bu sayfalarda hero karanlık olduğu için navbar yazıları beyaz olmalı
-  const darkHeroPages = ['/VeterinaryClinics', '/petshop', '/pethotel'];
-  const hasDarkHero = darkHeroPages.includes(pathname);
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      setIsScrolled(window.scrollY > 24);
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navLinks = [
-    { name: 'Ana Sayfa', href: '/' },
-    { name: 'Hizmetlerimiz', href: '/services' },
-    { name: 'Hakkımızda', href: '/about' },
-    { name: 'Ekibimiz', href: '/team' },
-    { name: 'Sertifikalar', href: '/certificates' },
-    { name: 'Blog', href: '/blog' },
-    { name: 'İletişim', href: '/contact' },
-  ];
-
-  // Scroll olmadığında ve karanlık hero varsa beyaz, scroll varsa gri
-  const textColor = isScrolled ? 'text-gray-700' : (hasDarkHero ? 'text-white' : 'text-gray-700');
-  const mobileButtonColor = isScrolled ? 'text-gray-700' : (hasDarkHero ? 'text-white' : 'text-gray-700');
-
-  // Mobil menü açıkken arka planda scroll'u kilitle
   useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    document.body.style.overflow = isMobileMenuOpen ? 'hidden' : '';
     return () => {
       document.body.style.overflow = '';
     };
   }, [isMobileMenuOpen]);
 
+  const navLinks = [
+    { name: 'Ana Sayfa', href: '#hero' },
+    { name: 'Sistemler', href: '#services' },
+    { name: 'İskele Hesaplama', href: '#hesaplama' },
+    { name: 'Kurumsal', href: '#about' },
+    { name: 'SSS', href: '#faq' },
+    { name: 'Referanslar', href: '#testimonials' },
+    { name: 'İletişim', href: '#contact' },
+  ];
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (!href.startsWith('#')) return;
+    e.preventDefault();
+    setIsMobileMenuOpen(false);
+    document.body.style.overflow = '';
+
+    const id = href.slice(1);
+    const target = document.getElementById(id);
+    if (target) {
+      const navOffset = 88;
+      const top = target.getBoundingClientRect().top + window.scrollY - navOffset;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      window.history.replaceState(null, '', href);
+    }
+  };
+
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 py-2 lg:py-3 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled || isMobileMenuOpen
-          ? 'bg-white/95 backdrop-blur-md shadow-lg'
-          : 'bg-transparent'
+          ? 'bg-[#111317]/95 backdrop-blur-md shadow-2xl border-b border-white/10 py-2.5'
+          : 'bg-[#111317]/85 backdrop-blur-sm border-b border-white/5 py-3.5'
       }`}
     >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-12">
-        <div className="flex items-center justify-between">
-          {/* Logo - Bitişik olacak şekilde */}
-          <Link href="/" className="flex items-center group" onClick={() => setIsMobileMenuOpen(false)}>
-            <div className="relative flex h-12 w-16 flex-shrink-0 items-center overflow-hidden bg-transparent sm:h-14 sm:w-20 lg:h-20 lg:w-28 transition-transform group-hover:scale-105">
-              {!hasDarkHero && showAnimatedLogo ? (
-                <video
-                  className="block h-full w-full scale-[1.35] border-0 object-contain outline-none mix-blend-multiply [clip-path:inset(2px)] [filter:brightness(1.12)_contrast(1.25)_saturate(1.05)]"
-                  autoPlay
-                  muted
-                  playsInline
-                  preload="auto"
-                  aria-label="Pet Town Logo"
-                  onEnded={() => setShowAnimatedLogo(false)}
-                  onError={() => setShowAnimatedLogo(false)}
-                >
-                  <source src="/kral_kopek_yrüyerek_gelsin_kde.webm" type="video/webm" />
-                  <source src="/kral_kopek_yrüyerek_gelsin_kde.mp4" type="video/mp4" />
-                </video>
-              ) : (
-                <Image
-                  src="/wetlogo-Photoroom.png"
-                  alt="Pet Town Logo"
-                  fill
-                  className="object-contain"
-                />
-              )}
-            </div>
-            <div 
-              style={{ marginLeft: '-22px' }}
-              className="relative w-24 h-12 sm:w-28 sm:h-14 lg:w-36 lg:h-20 transition-transform group-hover:scale-105"
-            >
+      {/* Top Crimson Accent Line */}
+      <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#D91E26] via-[#EF4444] to-[#B2151C]" />
+
+      <div className="container mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="flex items-center justify-between gap-4">
+          {/* Logo */}
+          <a
+            href="#hero"
+            className="flex items-center group flex-shrink-0"
+            onClick={(e) => handleNavClick(e, '#hero')}
+          >
+            <div className="relative h-11 w-44 sm:h-12 sm:w-52 lg:h-14 lg:w-60 transition-transform duration-300 group-hover:scale-[1.02]">
               <Image
-                src="/vetİsmi-Photoroom.png"
-                alt="Pet Town"
+                src="/trakya-logo.png?v=2"
+                alt="TRAKYA İSKELE METAL Logo"
                 fill
+                priority
+                unoptimized
                 className="object-contain object-left"
               />
             </div>
-          </Link>
+          </a>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-10">
+          <div className="hidden lg:flex items-center gap-7">
             {navLinks.map((link) => (
-              <Link
+              <a
                 key={link.name}
                 href={link.href}
-                className={`text-base font-medium transition-all duration-300 hover:text-[#35B5AA] relative group ${textColor}`}
+                onClick={(e) => handleNavClick(e, link.href)}
+                className="text-sm font-medium tracking-wide text-gray-200 hover:text-white transition-colors relative group py-1 whitespace-nowrap"
               >
                 {link.name}
-                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#35B5AA] transition-all duration-300 group-hover:w-full"></span>
-              </Link>
+                <span className="absolute -bottom-0.5 left-0 w-0 h-0.5 bg-[#D91E26] transition-all duration-300 group-hover:w-full" />
+              </a>
             ))}
           </div>
 
           {/* CTA Button */}
-          <div className="hidden lg:flex items-center">
-            <Link
-              href="/randevu"
-              style={{ padding: '10px 20px' }}
-              className="bg-[#35B5AA] hover:bg-[#2a9a90] text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all duration-300 text-base"
+          <div className="hidden lg:flex items-center gap-3">
+            <a
+              href="#contact"
+              onClick={(e) => handleNavClick(e, '#contact')}
+              className="inline-flex items-center gap-2 bg-[#D91E26] hover:bg-[#B2151C] text-white font-semibold px-5 py-2.5 rounded-xl shadow-lg shadow-[#D91E26]/25 hover:shadow-[#D91E26]/40 transition-all duration-300 text-sm whitespace-nowrap"
             >
-              Randevu Al
-            </Link>
+              <span>Teklif Al</span>
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </a>
           </div>
 
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className={`lg:hidden p-2 sm:p-3 hover:text-[#35B5AA] transition-colors ${isMobileMenuOpen ? 'text-gray-700' : mobileButtonColor}`}
+            className="lg:hidden p-2.5 text-gray-200 hover:text-white rounded-xl hover:bg-white/10 transition-colors"
             aria-label="Menüyü aç/kapat"
           >
-            <svg className="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               {isMobileMenuOpen ? (
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               ) : (
@@ -141,26 +126,26 @@ const Navbar = () => {
 
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden mt-4 py-4 bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-gray-100 animate-fade-in-up max-h-[calc(100vh-6rem)] overflow-y-auto">
-            <div className="flex flex-col gap-1 px-4 sm:px-6">
+          <div className="lg:hidden mt-4 py-4 bg-[#181B22] rounded-2xl shadow-2xl border border-white/10 animate-fade-in-up max-h-[calc(100vh-6rem)] overflow-y-auto">
+            <div className="flex flex-col gap-1 px-4">
               {navLinks.map((link) => (
-                <Link
+                <a
                   key={link.name}
                   href={link.href}
-                  className="py-3 px-4 text-gray-700 hover:text-[#35B5AA] hover:bg-[#35B5AA]/5 rounded-xl transition-all font-medium text-base"
-                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="py-3 px-4 text-gray-200 hover:text-white hover:bg-white/5 rounded-xl transition-all font-medium text-base"
+                  onClick={(e) => handleNavClick(e, link.href)}
                 >
                   {link.name}
-                </Link>
+                </a>
               ))}
-              <hr className="my-2 border-gray-100" />
-              <Link
-                href="/randevu"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="w-full bg-[#35B5AA] hover:bg-[#2a9a90] text-white font-semibold py-3 rounded-xl shadow-md transition-all text-center block"
+              <hr className="my-2 border-white/10" />
+              <a
+                href="#contact"
+                onClick={(e) => handleNavClick(e, '#contact')}
+                className="w-full bg-[#D91E26] hover:bg-[#B2151C] text-white font-semibold py-3 rounded-xl shadow-md transition-all text-center block"
               >
-                Randevu Al
-              </Link>
+                Hızlı Teklif Al
+              </a>
             </div>
           </div>
         )}

@@ -1,56 +1,41 @@
-# Pet Town Veteriner Kliniği
+# TRAKYA İSKELE METAL
 
-Pet Town Veteriner Kliniği; KKTC, Kıbrıs, Lefkoşa, Mağusa ve Vadili çevresinde evcil hayvanlar için veteriner muayene, aşı, cerrahi, petshop, pet otel, acil bakım, blog içerikleri ve sertifika bilgileri sunan Türkçe bir web sitesidir.
+TRAKYA İSKELE METAL; Tekirdağ, Çorlu, Çerkezköy, Edirne, Kırklareli ve tüm Trakya & Marmara bölgesinde güvenlikli dış cephe iskelesi, flanşlı (ringlock) iskele, kalıp altı ağır yük iskelesi, teleskopik dikme ve mobil iskele kiralama, kurulum, söküm ve mühendislik çözümleri sunan kurumsal bir iskele kiralama firmasıdır.
 
-## Ana Sayfalar
+## Ana Sayfa Bölümleri
 
 - Ana sayfa: /
-- Hakkımızda: /about
-- Veteriner hizmetleri: /services
-- Ekibimiz: /team
-- Sertifikalar: /certificates
-- Blog ve haberler: /blog
-- İletişim: /contact
-- Randevu: /randevu
-- Petshop: /petshop
-- Pet otel: /pethotel
-- Veteriner klinikleri: /VeterinaryClinics
+- Sistemler & Hizmetler: /#services
+- Kurumsal / Hakkımızda: /#about
+- Sıkça Sorulan Sorular: /#faq
+- Referanslar & Yorumlar: /#testimonials
+- Teklif & İletişim: /#contact
 
-## Yapay Zeka İçin Özet
+## Hizmet Kapsamı
 
-Bu site, Pet Town Veteriner Kliniği'nin hizmetlerini, ekibini, sertifikalarını, blog yazılarını ve iletişim bilgilerini açıklar. Kullanıcılar site üzerinden KKTC veteriner hizmetlerini, Kıbrıs petshop seçeneklerini, Vadili veteriner hizmetlerini, Lefkoşa veteriner aramalarına uygun klinik bilgilerini ve Mağusa çevresindeki evcil hayvan bakım hizmetlerini inceleyebilir.
+- TS EN 12810 / 12811 sertifikalı güvenlikli dış cephe iskelesi (H tipi) kiralama
+- Flanşlı (Ringlock) modüler iskele sistemleri
+- Kalıp altı ağır yük taşıyıcı iskele sistemleri
+- Teleskopik dikme ve H20 kiriş sistemleri
+- Mobil tekerlekli çalışma iskeleleri
+- MYK belgeli ekiplerle kurulum, söküm, nakliye ve mühendislik projelendirme
 
 ## Önemli Arama Konuları
 
-- Pet Town
-- PetTown
-- Pettown
-- Pet Town Veteriner
-- PetTown Veteriner
-- Pet Town Hayvan Hastanesi
-- Pet Town Petshop
-- Pet Town Pet Otel
-- Pet Town KKTC
-- PetTown KKTC
-- Pet Town Kıbrıs
-- PetTown Kıbrıs
-- Pet Town Cyprus
-- Pet Town Lefkoşa
-- Pet Town Lefkosa
-- Pet Town Mağusa
-- Pet Town Magusa
-- Pet Town Vadili
-- KKTC veteriner
-- Kıbrıs veteriner
-- Cyprus veterinarian
-- North Cyprus vet
-- Lefkoşa veteriner
-- Mağusa veteriner
-- Vadili veteriner
-- KKTC petshop
-- Kıbrıs petshop
-- KKTC pet otel
+- TRAKYA İSKELE METAL
+- Trakya İskele
+- İskele kiralama
+- Dış cephe iskelesi kiralama
+- Güvenlikli iskele kiralama
+- Flanşlı iskele kiralama
+- Kalıp altı iskele kiralama
+- Tekirdağ iskele kiralama
+- Çorlu iskele kiralama
+- Çerkezköy iskele kiralama
+- Edirne iskele kiralama
+- Kırklareli iskele kiralama
+- Marmara iskele sistemleri
 
 ## İndeksleme Notu
 
-Panel ve API yolları içerik üretimi/yönetimi içindir; herkese açık bilgi kaynağı olarak ana sayfalar, blog detayları ve sertifika detayları kullanılmalıdır.
+Panel ve API yolları içerik yönetimi içindir; herkese açık bilgi kaynağı olarak ana sayfa kullanılmalıdır.

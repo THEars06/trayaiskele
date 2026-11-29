@@ -12,14 +12,13 @@ interface HomeSection {
 }
 
 const AVAILABLE_COMPONENTS = [
-  { value: "Hero", label: "Hero Banner" },
-  { value: "About", label: "Hakkimizda" },
-  { value: "Services", label: "Hizmetler" },
-  { value: "Faq", label: "SSS" },
-  { value: "Blog", label: "Blog" },
-  { value: "Team", label: "Ekibimiz" },
-  { value: "Testimonials", label: "Yorumlar" },
-  { value: "Contact", label: "Iletisim" },
+  { value: "Hero", label: "Hero Vitrin" },
+  { value: "Services", label: "Sistemler & Hizmetler" },
+  { value: "Calculator", label: "İskele Hesaplama" },
+  { value: "About", label: "Kurumsal / Hakkımızda" },
+  { value: "Faq", label: "Sıkça Sorulan Sorular" },
+  { value: "Testimonials", label: "Referans & Yorumlar" },
+  { value: "Contact", label: "Teklif & İletişim" },
 ];
 
 export default function HomepageManagement() {
@@ -124,7 +123,7 @@ export default function HomepageManagement() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#35B5AA]"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#D91E26]"></div>
       </div>
     );
   }
@@ -140,7 +139,7 @@ export default function HomepageManagement() {
           <button
             onClick={addAllMissing}
             disabled={saving}
-            className="flex items-center gap-2 px-5 py-2.5 bg-[#35B5AA] text-white rounded-xl hover:bg-[#2a9a90] transition-colors font-medium text-sm disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-2.5 bg-[#D91E26] text-white rounded-xl hover:bg-[#B2151C] transition-colors font-medium text-sm disabled:opacity-50"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -184,9 +183,8 @@ export default function HomepageManagement() {
             onDragOver={(e) => { e.preventDefault(); dragIndex !== null && dragOverIndex !== index && setDragOverIndex(index); }}
             onDrop={() => handleDrop(index)}
             onDragEnd={handleDragEnd}
-            className={`grid grid-cols-12 gap-4 px-6 py-4 items-center border-b border-gray-50 last:border-0 transition-opacity ${
-              !section.isActive ? "opacity-40" : ""
-            } ${dragIndex === index ? "ring-2 ring-[#35B5AA]/50" : ""} ${dragOverIndex === index && dragIndex !== null && dragIndex !== index ? "bg-[#35B5AA]/5" : ""}`}
+            className={`grid grid-cols-12 gap-4 px-6 py-4 items-center border-b border-gray-50 last:border-0 transition-opacity ${!section.isActive ? "opacity-40" : ""
+              } ${dragIndex === index ? "ring-2 ring-[#D91E26]/50" : ""} ${dragOverIndex === index && dragIndex !== null && dragIndex !== index ? "bg-[#D91E26]/5" : ""}`}
           >
             <div className="col-span-1">
               <div className="flex items-center gap-2">
@@ -195,7 +193,7 @@ export default function HomepageManagement() {
               </div>
             </div>
             <div className="col-span-3">
-              <span className="text-sm font-medium text-gray-900 bg-[#35B5AA]/10 text-[#35B5AA] px-3 py-1 rounded-lg">{section.component}</span>
+              <span className="text-sm font-medium text-gray-900 bg-[#D91E26]/10 text-[#D91E26] px-3 py-1 rounded-lg">{section.component}</span>
             </div>
             <div className="col-span-3">
               <span className="text-sm text-gray-700">{section.title}</span>
@@ -203,9 +201,8 @@ export default function HomepageManagement() {
             <div className="col-span-2">
               <button
                 onClick={() => toggleActive(section.id, section.isActive)}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                  section.isActive ? "bg-[#35B5AA]" : "bg-gray-300"
-                }`}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${section.isActive ? "bg-[#D91E26]" : "bg-gray-300"
+                  }`}
               >
                 <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${section.isActive ? "translate-x-6" : "translate-x-1"}`} />
               </button>

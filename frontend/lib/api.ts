@@ -12,6 +12,7 @@ export const getImageSrc = (img: string) => {
   if (!img) return img;
   if (img.startsWith('http://') || img.startsWith('https://')) return img;
   if (img.startsWith('/uploads')) return `${API_URL}${img}`;
+  if (img.startsWith('/img/scaffolding-')) return img;
   if (img.startsWith('/img/')) return `${API_URL}/uploads/${img.slice(5)}`;
   return img;
 };

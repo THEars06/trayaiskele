@@ -1,3 +1,3 @@
-# PetTown Web
+# trayaiskele
 
-Backend (NestJS) ve frontend (Next.js) projesi.
+**TRAKYA İSKELE METAL** — Güvenlikli Dış Cephe, Flanşlı (Ringlock) ve Kalıp Altı İskele Kiralama web sitesi ve yönetim paneli.
