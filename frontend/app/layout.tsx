@@ -6,7 +6,7 @@ import Footer from "./components/Footer";
 import WhatsAppButton from "./components/WhatsAppButton";
 import { headers } from "next/headers";
 import { API_BASE } from "@/lib/api";
-import { buildStructuredData, createSeoMetadata, siteConfig } from "./seo";
+import { buildStructuredData, createSeoMetadata, parseGeo, siteConfig } from "./seo";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -35,8 +35,11 @@ export const metadata: Metadata = {
   category: "İnşaat & İskele Kiralama",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/icon.png", type: "image/png" }],
-    apple: [{ url: "/icon.png", type: "image/png" }],
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
   },
 };
 
@@ -60,6 +63,8 @@ async function fetchJsonLd() {
       email: map.email,
       address: map.address,
       sameAs: [map.instagram, map.facebook, map.twitter].filter(Boolean),
+      hours: map,
+      geo: parseGeo(map.mapEmbed),
       services: Array.isArray(servicesRes)
         ? servicesRes.filter((s: { isActive?: boolean }) => s.isActive !== false)
         : undefined,

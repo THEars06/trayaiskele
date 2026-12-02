@@ -9,7 +9,7 @@ interface ContactInfoItem {
 }
 
 const FALLBACK: Record<string, string> = {
-  phone: '+90 500 000 00 00',
+  phone: '+90 5338604263',
   phone2: '',
   email: 'info@trakyaiskelemetal.com',
   email2: '',

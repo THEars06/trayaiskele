@@ -6,10 +6,10 @@ export const siteConfig = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, ''),
   description:
     'TRAKYA İSKELE METAL; Tekirdağ, Çorlu, Çerkezköy, Edirne, Kırklareli ve Marmara genelinde TS EN 12810 / 12811 sertifikalı dış cephe iskelesi, flanşlı iskele ve kalıp altı iskele kiralama, kurulum ve mühendislik çözümleri sunar.',
-  phone: '+90 500 000 00 00',
+  phone: '+90 5338604263',
   email: 'info@trakyaiskelemetal.com',
   address: 'Organize Sanayi Bölgesi, Trakya / Tekirdağ',
-  ogImage: '/img/scaffolding-banner.jpg',
+  ogImage: '/og-image.jpg',
   logo: '/trakya-logo.png',
   locale: 'tr_TR',
 };
@@ -126,6 +126,8 @@ export interface SeoJsonLdInput {
   email?: string;
   address?: string;
   sameAs?: string[];
+  hours?: Record<string, string>;
+  geo?: { latitude: number; longitude: number };
   services?: Array<{ title: string; description: string }>;
   faqs?: Array<{ question: string; answer: string }>;
 }
@@ -176,10 +178,45 @@ const DEFAULT_SEO_FAQS = [
   },
 ];
 
+const DAY_KEYS: Array<[string, string]> = [
+  ['mondayHours', 'Monday'],
+  ['tuesdayHours', 'Tuesday'],
+  ['wednesdayHours', 'Wednesday'],
+  ['thursdayHours', 'Thursday'],
+  ['fridayHours', 'Friday'],
+  ['saturdayHours', 'Saturday'],
+  ['sundayHours', 'Sunday'],
+];
+
+/** Panelden girilen "08:00 - 18:30" biçimli saatlerden schema.org çalışma saatleri üretir ("Kapalı" günler atlanır). */
+export function parseOpeningHours(hours: Record<string, string> = {}) {
+  const groups = new Map<string, string[]>();
+  for (const [key, day] of DAY_KEYS) {
+    const m = (hours[key] || '').match(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/);
+    if (!m) continue;
+    const k = `${m[1]}|${m[2]}`;
+    groups.set(k, [...(groups.get(k) || []), day]);
+  }
+  return [...groups.entries()].map(([k, days]) => {
+    const [opens, closes] = k.split('|');
+    return { '@type': 'OpeningHoursSpecification', dayOfWeek: days, opens, closes };
+  });
+}
+
+/** Google Maps embed adresindeki !3d(enlem) !2d(boylam) değerlerinden koordinat okur. */
+export function parseGeo(mapEmbed?: string) {
+  if (!mapEmbed) return undefined;
+  const lat = mapEmbed.match(/!3d(-?\d+\.\d+)/);
+  const lng = mapEmbed.match(/!2d(-?\d+\.\d+)/);
+  if (!lat || !lng) return undefined;
+  return { latitude: parseFloat(lat[1]), longitude: parseFloat(lng[1]) };
+}
+
 export function buildStructuredData(input: SeoJsonLdInput = {}) {
-  const phone = input.phone || siteConfig.phone;
+  const phone = (input.phone || siteConfig.phone || '').replace(/[^\d+]/g, '');
   const email = input.email || siteConfig.email;
   const address = input.address || siteConfig.address;
+  const openingHours = parseOpeningHours(input.hours);
   const services = input.services && input.services.length > 0 ? input.services : DEFAULT_SEO_SERVICES;
   const faqs = input.faqs && input.faqs.length > 0 ? input.faqs : DEFAULT_SEO_FAQS;
   const sameAs = (input.sameAs || []).filter(Boolean);
@@ -203,15 +240,19 @@ export function buildStructuredData(input: SeoJsonLdInput = {}) {
         logo: absoluteUrl(siteConfig.logo),
         image: absoluteUrl(siteConfig.ogImage),
         description: siteConfig.description,
-        telephone: phone,
-        email,
-        priceRange: '₺₺',
-        address: {
-          '@type': 'PostalAddress',
-          streetAddress: address,
-          addressRegion: 'Tekirdağ',
-          addressCountry: 'TR',
-        },
+        ...(phone ? { telephone: phone } : {}),
+        ...(email ? { email } : {}),
+        ...(address
+          ? {
+              address: {
+                '@type': 'PostalAddress',
+                streetAddress: address,
+                addressRegion: 'Tekirdağ',
+                addressCountry: 'TR',
+              },
+            }
+          : {}),
+        ...(input.geo ? { geo: { '@type': 'GeoCoordinates', ...input.geo } } : {}),
         areaServed: [
           'Trakya',
           'Tekirdağ',
@@ -226,20 +267,7 @@ export function buildStructuredData(input: SeoJsonLdInput = {}) {
           'İstanbul',
           'Marmara',
         ],
-        openingHoursSpecification: [
-          {
-            '@type': 'OpeningHoursSpecification',
-            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-            opens: '08:00',
-            closes: '18:30',
-          },
-          {
-            '@type': 'OpeningHoursSpecification',
-            dayOfWeek: 'Saturday',
-            opens: '08:30',
-            closes: '15:00',
-          },
-        ],
+        ...(openingHours.length > 0 ? { openingHoursSpecification: openingHours } : {}),
         ...(sameAs.length > 0 ? { sameAs } : {}),
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
