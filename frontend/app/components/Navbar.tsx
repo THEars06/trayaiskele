@@ -2,10 +2,15 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const isHome = pathname === '/';
+  // Ana sayfa dışındaki sayfalarda #bölüm bağlantıları ana sayfaya yönlendirir
+  const resolveHref = (href: string) => (href.startsWith('#') && !isHome ? `/${href}` : href);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -27,13 +32,19 @@ const Navbar = () => {
     { name: 'Sistemler', href: '#services' },
     { name: 'İskele Hesaplama', href: '#hesaplama' },
     { name: 'Kurumsal', href: '#about' },
+    { name: 'Projeler', href: '/projeler' },
+    { name: 'Galeri', href: '/galeri' },
+    { name: 'Referanslar', href: '/referanslar' },
     { name: 'SSS', href: '#faq' },
-    { name: 'Referanslar', href: '#testimonials' },
     { name: 'İletişim', href: '#contact' },
   ];
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (!href.startsWith('#')) return;
+    if (!isHome) {
+      setIsMobileMenuOpen(false);
+      return; // ana sayfaya normal bağlantı olarak gider
+    }
     e.preventDefault();
     setIsMobileMenuOpen(false);
     document.body.style.overflow = '';
@@ -63,7 +74,7 @@ const Navbar = () => {
         <div className="flex items-center justify-between gap-4">
           {/* Logo */}
           <a
-            href="#hero"
+            href={resolveHref('#hero')}
             className="flex items-center group flex-shrink-0"
             onClick={(e) => handleNavClick(e, '#hero')}
           >
@@ -80,11 +91,11 @@ const Navbar = () => {
           </a>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-7">
+          <div className="hidden xl:flex items-center gap-5">
             {navLinks.map((link) => (
               <a
                 key={link.name}
-                href={link.href}
+                href={resolveHref(link.href)}
                 onClick={(e) => handleNavClick(e, link.href)}
                 className="text-sm font-medium tracking-wide text-gray-200 hover:text-white transition-colors relative group py-1 whitespace-nowrap"
               >
@@ -95,9 +106,9 @@ const Navbar = () => {
           </div>
 
           {/* CTA Button */}
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden xl:flex items-center gap-3">
             <a
-              href="#contact"
+              href={resolveHref('#contact')}
               onClick={(e) => handleNavClick(e, '#contact')}
               className="inline-flex items-center gap-2 bg-[#D91E26] hover:bg-[#B2151C] text-white font-semibold px-5 py-2.5 rounded-xl shadow-lg shadow-[#D91E26]/25 hover:shadow-[#D91E26]/40 transition-all duration-300 text-sm whitespace-nowrap"
             >
@@ -111,7 +122,7 @@ const Navbar = () => {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden p-2.5 text-gray-200 hover:text-white rounded-xl hover:bg-white/10 transition-colors"
+            className="xl:hidden p-2.5 text-gray-200 hover:text-white rounded-xl hover:bg-white/10 transition-colors"
             aria-label="Menüyü aç/kapat"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -126,12 +137,12 @@ const Navbar = () => {
 
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden mt-4 py-4 bg-[#181B22] rounded-2xl shadow-2xl border border-white/10 animate-fade-in-up max-h-[calc(100vh-6rem)] overflow-y-auto">
+          <div className="xl:hidden mt-4 py-4 bg-[#181B22] rounded-2xl shadow-2xl border border-white/10 animate-fade-in-up max-h-[calc(100vh-6rem)] overflow-y-auto">
             <div className="flex flex-col gap-1 px-4">
               {navLinks.map((link) => (
                 <a
                   key={link.name}
-                  href={link.href}
+                  href={resolveHref(link.href)}
                   className="py-3 px-4 text-gray-200 hover:text-white hover:bg-white/5 rounded-xl transition-all font-medium text-base"
                   onClick={(e) => handleNavClick(e, link.href)}
                 >
@@ -140,7 +151,7 @@ const Navbar = () => {
               ))}
               <hr className="my-2 border-white/10" />
               <a
-                href="#contact"
+                href={resolveHref('#contact')}
                 onClick={(e) => handleNavClick(e, '#contact')}
                 className="w-full bg-[#D91E26] hover:bg-[#B2151C] text-white font-semibold py-3 rounded-xl shadow-md transition-all text-center block"
               >

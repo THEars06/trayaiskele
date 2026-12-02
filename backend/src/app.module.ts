@@ -24,6 +24,9 @@ import { BrandModule } from './brand/brand.module';
 import { CertificateModule } from './certificate/certificate.module';
 import { CustomerModule } from './customer/customer.module';
 import { UserModule } from './user/user.module';
+import { GalleryModule } from './gallery/gallery.module';
+import { ReferenceModule } from './reference/reference.module';
+import { ProjectModule } from './project/project.module';
 
 @Module({
   imports: [
@@ -50,6 +53,9 @@ import { UserModule } from './user/user.module';
     CertificateModule,
     CustomerModule,
     UserModule,
+    GalleryModule,
+    ReferenceModule,
+    ProjectModule,
   ],
   controllers: [AppController],
   providers: [AppService],

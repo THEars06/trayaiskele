@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const PUBLIC_ALLOWED_PATHS = new Set(["/", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/icon.png"]);
+const PUBLIC_ALLOWED_PATHS = new Set(["/", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/icon.png", "/galeri", "/referanslar", "/projeler"]);
 
 const PANEL_ALLOWED_PATHS = new Set([
   "/panel",
@@ -14,7 +14,17 @@ const PANEL_ALLOWED_PATHS = new Set([
   "/panel/site/faq",
   "/panel/site/testimonials",
   "/panel/site/contact",
+  "/panel/site/gallery",
+  "/panel/site/references",
+  "/panel/site/projects",
 ]);
+
+function getPublicOrigin(request: NextRequest): string {
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const proto = request.headers.get("x-forwarded-proto") || "http";
+  if (host) return `${proto}://${host}`;
+  return request.nextUrl.origin;
+}
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -24,7 +34,7 @@ export function middleware(request: NextRequest) {
 
   if (normalizedPath.startsWith("/panel")) {
     if (!PANEL_ALLOWED_PATHS.has(normalizedPath)) {
-      return NextResponse.redirect(new URL("/panel", request.url));
+      return NextResponse.redirect(new URL("/panel", getPublicOrigin(request)));
     }
     const response = NextResponse.next();
     response.headers.set("x-next-pathname", normalizedPath);
@@ -33,11 +43,12 @@ export function middleware(request: NextRequest) {
 
   const isAllowed =
     PUBLIC_ALLOWED_PATHS.has(normalizedPath) ||
+    normalizedPath.startsWith("/projeler/") ||
     normalizedPath.startsWith("/api") ||
     isStaticAsset;
 
   if (!isAllowed) {
-    return NextResponse.redirect(new URL("/", request.url));
+    return NextResponse.redirect(new URL("/", getPublicOrigin(request)));
   }
 
   const response = NextResponse.next();

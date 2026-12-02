@@ -46,7 +46,7 @@ export class AppointmentService {
     });
 
     // Otomatik WhatsApp bildirimi gönder
-    this.sendWhatsAppNotification(appointment).catch(() => {});
+    this.sendWhatsAppNotification({ ...appointment, note: appointment.note ?? '' }).catch(() => {});
 
     return appointment;
   }

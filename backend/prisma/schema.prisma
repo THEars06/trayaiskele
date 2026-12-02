@@ -124,7 +124,7 @@ model BlogPost {
   excerpt   String   @db.Text
   content   String   @db.Text
   image     String
-  media     String   @db.Text @default("[]")
+  media     String?   @db.Text
   date      String
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
@@ -175,7 +175,7 @@ model Certificate {
   title        String
   organization String  @default("")
   year         String  @default("")
-  description  String  @db.Text @default("")
+  description  String?  @db.Text
   image        String  @default("")
   order        Int     @default(0)
   isActive     Boolean @default(true)
@@ -215,7 +215,7 @@ model Appointment {
   petName   String   @default("")
   petType   String   @default("")
   service   String   @default("")
-  note      String   @db.Text @default("")
+  note      String?   @db.Text
   date      String   @default("")
   time      String   @default("")
   status    String   @default("pending")
@@ -250,8 +250,8 @@ model Customer {
   fullName  String
   phone     String
   email     String   @default("")
-  address   String   @db.Text @default("")
-  note      String   @db.Text @default("")
+  address   String?   @db.Text
+  note      String?   @db.Text
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -272,7 +272,7 @@ model Pet {
   weight     String   @default("")
   color      String   @default("")
   microchip  String   @default("")
-  note       String   @db.Text @default("")
+  note       String?   @db.Text
   image      String   @default("")
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
@@ -291,15 +291,15 @@ model Visit {
   id          String   @id @default(uuid())
   date        String
   reason      String   @default("")
-  diagnosis   String   @db.Text @default("")
-  treatment   String   @db.Text @default("")
-  medications String   @db.Text @default("")
+  diagnosis   String?   @db.Text
+  treatment   String?   @db.Text
+  medications String?   @db.Text
   weight      String   @default("")
   temperature String   @default("")
   cost        String   @default("")
   veterinary  String   @default("")
   nextVisit   String   @default("")
-  note        String   @db.Text @default("")
+  note        String?   @db.Text
   createdAt   DateTime @default(now())
 
   customerId String
@@ -318,7 +318,7 @@ model Vaccination {
   nextDate     String   @default("")
   veterinary   String   @default("")
   batchNo      String   @default("")
-  note         String   @db.Text @default("")
+  note         String?   @db.Text
   createdAt    DateTime @default(now())
 
   petId String
@@ -349,4 +349,54 @@ model Product {
   updatedAt   DateTime        @updatedAt
 
   @@map("products")
+}
+
+// Galeri / Albüm (resim + yazı)
+model GalleryItem {
+  id        String   @id @default(uuid())
+  image     String   @db.VarChar(500)
+  caption   String   @default("") @db.VarChar(1000)
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@map("gallery_items")
+}
+
+// Referans logoları / görselleri
+model ReferenceItem {
+  id        String   @id @default(uuid())
+  name      String   @default("") @db.VarChar(255)
+  logo      String   @db.VarChar(500)
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@map("reference_items")
+}
+
+// Yapılan projeler
+model Project {
+  id          String         @id @default(uuid())
+  title       String         @db.VarChar(255)
+  description String?        @db.Text
+  cover       String         @default("") @db.VarChar(500)
+  order       Int            @default(0)
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  images      ProjectImage[]
+
+  @@map("projects")
+}
+
+model ProjectImage {
+  id        String  @id @default(uuid())
+  image     String  @db.VarChar(500)
+  order     Int     @default(0)
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@map("project_images")
 }
