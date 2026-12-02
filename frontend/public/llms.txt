@@ -8,10 +8,10 @@ TRAKYA İSKELE METAL; Tekirdağ, Çorlu, Çerkezköy, Edirne, Kırklareli ve tü
 - Sistemler & Hizmetler: /#services
 - Kurumsal / Hakkımızda: /#about
 - Sıkça Sorulan Sorular: /#faq
-- Referanslar & Yorumlar: /#testimonials
-- Projeler (tamamlanan işler): /projeler
-- Galeri: /galeri
-- Referanslarımız (logolar): /referanslar
+- Projeler (tamamlanan işler): /#projeler
+- Galeri: /#galeri
+- Referanslarımız (logolar): /#referanslar
+- Müşteri Yorumları: /#testimonials
 - Teklif & İletişim: /#contact
 
 ## Hizmet Kapsamı

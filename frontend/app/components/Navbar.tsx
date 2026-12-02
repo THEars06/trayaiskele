@@ -32,9 +32,9 @@ const Navbar = () => {
     { name: 'Sistemler', href: '#services' },
     { name: 'İskele Hesaplama', href: '#hesaplama' },
     { name: 'Kurumsal', href: '#about' },
-    { name: 'Projeler', href: '/projeler' },
-    { name: 'Galeri', href: '/galeri' },
-    { name: 'Referanslar', href: '/referanslar' },
+    { name: 'Projeler', href: '#projeler' },
+    { name: 'Galeri', href: '#galeri' },
+    { name: 'Referanslar', href: '#referanslar' },
     { name: 'SSS', href: '#faq' },
     { name: 'İletişim', href: '#contact' },
   ];

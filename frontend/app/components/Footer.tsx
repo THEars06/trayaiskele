@@ -176,9 +176,9 @@ const Footer = () => {
                 <li><a href="/#hesaplama" className="text-gray-400 hover:text-white transition-colors block py-0.5">İskele Hesaplama</a></li>
                 <li><a href="/#about" className="text-gray-400 hover:text-white transition-colors block py-0.5">Kurumsal</a></li>
                 <li><a href="/#faq" className="text-gray-400 hover:text-white transition-colors block py-0.5">Sıkça Sorulan Sorular</a></li>
-                <li><a href="/projeler" className="text-gray-400 hover:text-white transition-colors block py-0.5">Projeler</a></li>
-                <li><a href="/galeri" className="text-gray-400 hover:text-white transition-colors block py-0.5">Galeri</a></li>
-                <li><a href="/referanslar" className="text-gray-400 hover:text-white transition-colors block py-0.5">Referanslar</a></li>
+                <li><a href="/#projeler" className="text-gray-400 hover:text-white transition-colors block py-0.5">Projeler</a></li>
+                <li><a href="/#galeri" className="text-gray-400 hover:text-white transition-colors block py-0.5">Galeri</a></li>
+                <li><a href="/#referanslar" className="text-gray-400 hover:text-white transition-colors block py-0.5">Referanslar</a></li>
                 <li><a href="/#testimonials" className="text-gray-400 hover:text-white transition-colors block py-0.5">Müşteri Yorumları</a></li>
                 <li><a href="/#contact" className="text-gray-400 hover:text-white transition-colors block py-0.5">Teklif &amp; İletişim</a></li>
               </ul>
