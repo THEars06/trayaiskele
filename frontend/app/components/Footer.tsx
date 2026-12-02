@@ -16,9 +16,9 @@ type ServiceItem = { id: string; title: string; order: number; isActive?: boolea
 
 const FALLBACK_CONTACT = {
   address: 'Organize Sanayi Bölgesi, Trakya / Tekirdağ',
-  phone: '+90 500 000 00 00',
+  phone: '+90 5338604263',
   email: 'info@trakyaiskelemetal.com',
-  whatsapp: '+90 500 000 00 00',
+  whatsapp: '',
   facebook: '',
   instagram: '',
   twitter: '',
@@ -107,7 +107,7 @@ const Footer = () => {
           <div className={`grid grid-cols-1 sm:grid-cols-2 ${gridCols} gap-10 lg:gap-14 mb-12`}>
             {/* Brand Column */}
             <div>
-              <a href="#hero" className="inline-block mb-5">
+              <a href="/#hero" className="inline-block mb-5">
                 <div className="relative h-12 w-56">
                   <Image
                     src="/trakya-logo.png?v=2"
@@ -171,13 +171,16 @@ const Footer = () => {
                 Hızlı Menü
               </h4>
               <ul className="space-y-2.5 text-sm">
-                <li><a href="#hero" className="text-gray-400 hover:text-white transition-colors block py-0.5">Ana Sayfa</a></li>
-                <li><a href="#services" className="text-gray-400 hover:text-white transition-colors block py-0.5">Sistemler &amp; Hizmetler</a></li>
-                <li><a href="#hesaplama" className="text-gray-400 hover:text-white transition-colors block py-0.5">İskele Hesaplama</a></li>
-                <li><a href="#about" className="text-gray-400 hover:text-white transition-colors block py-0.5">Kurumsal</a></li>
-                <li><a href="#faq" className="text-gray-400 hover:text-white transition-colors block py-0.5">Sıkça Sorulan Sorular</a></li>
-                <li><a href="#testimonials" className="text-gray-400 hover:text-white transition-colors block py-0.5">Referanslar</a></li>
-                <li><a href="#contact" className="text-gray-400 hover:text-white transition-colors block py-0.5">Teklif &amp; İletişim</a></li>
+                <li><a href="/#hero" className="text-gray-400 hover:text-white transition-colors block py-0.5">Ana Sayfa</a></li>
+                <li><a href="/#services" className="text-gray-400 hover:text-white transition-colors block py-0.5">Sistemler &amp; Hizmetler</a></li>
+                <li><a href="/#hesaplama" className="text-gray-400 hover:text-white transition-colors block py-0.5">İskele Hesaplama</a></li>
+                <li><a href="/#about" className="text-gray-400 hover:text-white transition-colors block py-0.5">Kurumsal</a></li>
+                <li><a href="/#faq" className="text-gray-400 hover:text-white transition-colors block py-0.5">Sıkça Sorulan Sorular</a></li>
+                <li><a href="/#projeler" className="text-gray-400 hover:text-white transition-colors block py-0.5">Projeler</a></li>
+                <li><a href="/#galeri" className="text-gray-400 hover:text-white transition-colors block py-0.5">Galeri</a></li>
+                <li><a href="/#referanslar" className="text-gray-400 hover:text-white transition-colors block py-0.5">Referanslar</a></li>
+                <li><a href="/#testimonials" className="text-gray-400 hover:text-white transition-colors block py-0.5">Müşteri Yorumları</a></li>
+                <li><a href="/#contact" className="text-gray-400 hover:text-white transition-colors block py-0.5">Teklif &amp; İletişim</a></li>
               </ul>
             </div>
 
@@ -191,7 +194,7 @@ const Footer = () => {
                 <ul className="space-y-2.5 text-sm">
                   {footerServices.map((service) => (
                     <li key={service.id}>
-                      <a href="#services" className="text-gray-400 hover:text-white transition-colors block py-0.5 break-words">
+                      <a href="/#services" className="text-gray-400 hover:text-white transition-colors block py-0.5 break-words">
                         {service.title}
                       </a>
                     </li>
