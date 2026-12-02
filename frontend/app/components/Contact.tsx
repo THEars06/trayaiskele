@@ -357,6 +357,7 @@ const Contact = () => {
             <div className="rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border border-gray-200">
               <iframe
                 src={info.mapEmbed}
+                title="TRAKYA İSKELE METAL Konum Haritası"
                 width="100%"
                 height="420"
                 style={{ border: 0 }}

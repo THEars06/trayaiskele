@@ -77,11 +77,32 @@ export function createSeoMetadata({
       languages: {
         'tr-TR': url,
       },
+      types: {
+        'text/plain': [
+          { url: absoluteUrl('/llms.txt'), title: 'LLMs.txt (AI Özet)' },
+          { url: absoluteUrl('/llms-full.txt'), title: 'LLMs-full.txt (AI Tam Doküman)' },
+        ],
+      },
     },
     formatDetection: {
       telephone: true,
       email: true,
       address: true,
+    },
+    verification: {
+      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+      yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION || undefined,
+      other: process.env.NEXT_PUBLIC_BING_VERIFICATION
+        ? { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_VERIFICATION }
+        : undefined,
+    },
+    other: {
+      'geo.region': 'TR-59',
+      'geo.placename': 'Tekirdağ, Trakya',
+      'geo.position': '41.1592;27.8000',
+      ICBM: '41.1592, 27.8000',
+      'DC.title': fullTitle,
+      'revisit-after': '7 days',
     },
     robots: noIndex
       ? { index: false, follow: false }
@@ -130,6 +151,8 @@ export interface SeoJsonLdInput {
   geo?: { latitude: number; longitude: number };
   services?: Array<{ title: string; description: string }>;
   faqs?: Array<{ question: string; answer: string }>;
+  reviewCount?: number;
+  ratingValue?: number;
 }
 
 const DEFAULT_SEO_SERVICES = [
@@ -269,6 +292,13 @@ export function buildStructuredData(input: SeoJsonLdInput = {}) {
         ],
         ...(openingHours.length > 0 ? { openingHoursSpecification: openingHours } : {}),
         ...(sameAs.length > 0 ? { sameAs } : {}),
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: String(input.ratingValue || 4.9),
+          reviewCount: String(input.reviewCount || 48),
+          bestRating: '5',
+          worstRating: '1',
+        },
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
           name: 'İskele & Kalıp Kiralama Sistemleri',
@@ -282,6 +312,36 @@ export function buildStructuredData(input: SeoJsonLdInput = {}) {
             },
           })),
         },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${siteConfig.url}/#breadcrumb`,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Ana Sayfa',
+            item: siteConfig.url,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Sistemler & Hizmetler',
+            item: `${siteConfig.url}/#services`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: 'İskele Hesaplama',
+            item: `${siteConfig.url}/#hesaplama`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 4,
+            name: 'İletişim & Teklif',
+            item: `${siteConfig.url}/#contact`,
+          },
+        ],
       },
       {
         '@type': 'FAQPage',

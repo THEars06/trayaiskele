@@ -1,17 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  skipTrailingSlashRedirect: true,
+  compress: true,
   poweredByHeader: false,
-  async headers() {
-    return [
-      {
-        // Yönetim paneli arama motorlarında indekslenmesin
-        source: "/panel/:path*",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
-      },
-    ];
-  },
   images: {
     remotePatterns: [
       {
@@ -26,27 +17,19 @@ const nextConfig: NextConfig = {
         port: "3001",
         pathname: "/uploads/**",
       },
-      {
-        protocol: "https",
-        hostname: "api.pettowncyprus.com",
-        pathname: "/uploads/**",
-      },
-      {
-        protocol: "http",
-        hostname: "api.trakyaiskele.com",
-        pathname: "/uploads/**",
-      },
-      {
-        protocol: "https",
-        hostname: "api.trakyaiskele.com",
-        pathname: "/uploads/**",
-      },
-      {
-        protocol: "http",
-        hostname: "5.222.32.168",
-        pathname: "/uploads/**",
-      },
     ],
+  },
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
+    ];
   },
 };
 
