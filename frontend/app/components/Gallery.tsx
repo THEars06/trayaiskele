@@ -17,7 +17,7 @@ const Gallery = () => {
   const [open, setOpen] = useState<number | null>(null);
 
   useEffect(() => {
-    fetch(`${API_BASE}/gallery`)
+    fetch(`${API_BASE}/gallery`, { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => Array.isArray(d) && setItems(d))
       .catch(() => {})
@@ -28,6 +28,8 @@ const Gallery = () => {
     () => items.map((i) => ({ src: getImageSrc(i.image), caption: i.caption })),
     [items],
   );
+
+  if (!loaded || items.length === 0) return null;
 
   return (
     <section id="galeri" className="section bg-white">
@@ -43,14 +45,7 @@ const Gallery = () => {
           <p className="section-subtitle">İskele kurulumları, şantiye ve ekip çalışmalarımızdan görüntüler.</p>
         </div>
 
-        {!loaded ? (
-          <div className="flex justify-center py-12">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#D91E26]" />
-          </div>
-        ) : items.length === 0 ? (
-          <p className="text-center text-gray-500 py-8">Henüz galeriye resim eklenmemiş.</p>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
             {items.map((it, i) => (
               <button
                 key={it.id}
@@ -70,8 +65,7 @@ const Gallery = () => {
                 {it.caption && <p className="p-3 sm:p-4 text-sm text-gray-700 line-clamp-2">{it.caption}</p>}
               </button>
             ))}
-          </div>
-        )}
+        </div>
       </div>
 
       <Lightbox items={lightboxItems} index={open} onClose={() => setOpen(null)} onIndex={setOpen} />

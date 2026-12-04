@@ -3,12 +3,14 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import { usePublicContentFlags } from '@/lib/usePublicContentFlags';
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const isHome = pathname === '/';
+  const content = usePublicContentFlags();
   // Ana sayfa dışındaki sayfalarda #bölüm bağlantıları ana sayfaya yönlendirir
   const resolveHref = (href: string) => (href.startsWith('#') && !isHome ? `/${href}` : href);
 
@@ -32,12 +34,12 @@ const Navbar = () => {
     { name: 'Sistemler', href: '#services' },
     { name: 'İskele Hesaplama', href: '#hesaplama' },
     { name: 'Kurumsal', href: '#about' },
-    { name: 'Projeler', href: '#projeler' },
-    { name: 'Galeri', href: '#galeri' },
-    { name: 'Referanslar', href: '#referanslar' },
+    { name: 'Projeler', href: '#projeler', show: content.projects },
+    { name: 'Galeri', href: '#galeri', show: content.gallery },
+    { name: 'Referanslar', href: '#referanslar', show: content.references },
     { name: 'SSS', href: '#faq' },
     { name: 'İletişim', href: '#contact' },
-  ];
+  ].filter((link) => link.show !== false);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (!href.startsWith('#')) return;

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { API_BASE } from '@/lib/api';
+import { usePublicContentFlags } from '@/lib/usePublicContentFlags';
 
 type ContactKeys =
   | 'phone' | 'phone2' | 'email' | 'email2'
@@ -37,6 +38,7 @@ const FALLBACK_SERVICES: ServiceItem[] = [
 const Footer = () => {
   const [contact, setContact] = useState<Record<string, string>>({});
   const [services, setServices] = useState<ServiceItem[]>([]);
+  const content = usePublicContentFlags();
 
   useEffect(() => {
     Promise.all([
@@ -176,9 +178,9 @@ const Footer = () => {
                 <li><a href="/#hesaplama" className="text-gray-400 hover:text-white transition-colors block py-0.5">İskele Hesaplama</a></li>
                 <li><a href="/#about" className="text-gray-400 hover:text-white transition-colors block py-0.5">Kurumsal</a></li>
                 <li><a href="/#faq" className="text-gray-400 hover:text-white transition-colors block py-0.5">Sıkça Sorulan Sorular</a></li>
-                <li><a href="/#projeler" className="text-gray-400 hover:text-white transition-colors block py-0.5">Projeler</a></li>
-                <li><a href="/#galeri" className="text-gray-400 hover:text-white transition-colors block py-0.5">Galeri</a></li>
-                <li><a href="/#referanslar" className="text-gray-400 hover:text-white transition-colors block py-0.5">Referanslar</a></li>
+                {content.projects && <li><a href="/#projeler" className="text-gray-400 hover:text-white transition-colors block py-0.5">Projeler</a></li>}
+                {content.gallery && <li><a href="/#galeri" className="text-gray-400 hover:text-white transition-colors block py-0.5">Galeri</a></li>}
+                {content.references && <li><a href="/#referanslar" className="text-gray-400 hover:text-white transition-colors block py-0.5">Referanslar</a></li>}
                 <li><a href="/#testimonials" className="text-gray-400 hover:text-white transition-colors block py-0.5">Müşteri Yorumları</a></li>
                 <li><a href="/#contact" className="text-gray-400 hover:text-white transition-colors block py-0.5">Teklif &amp; İletişim</a></li>
               </ul>

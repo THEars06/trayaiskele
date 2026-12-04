@@ -15,12 +15,14 @@ const References = () => {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    fetch(`${API_BASE}/references`)
+    fetch(`${API_BASE}/references`, { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => Array.isArray(d) && setItems(d))
       .catch(() => {})
       .finally(() => setLoaded(true));
   }, []);
+
+  if (!loaded || items.length === 0) return null;
 
   return (
     <section id="referanslar" className="section bg-[#F8FAFC]">
@@ -36,14 +38,7 @@ const References = () => {
           <p className="section-subtitle">Trakya İskele Metal ile çalışan firmalar ve iş ortaklarımız.</p>
         </div>
 
-        {!loaded ? (
-          <div className="flex justify-center py-12">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#D91E26]" />
-          </div>
-        ) : items.length === 0 ? (
-          <p className="text-center text-gray-500 py-8">Henüz referans eklenmemiş.</p>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
             {items.map((it) => (
               <div
                 key={it.id}
@@ -61,8 +56,7 @@ const References = () => {
                 {it.name && <p className="mt-3 text-sm text-center text-gray-600 line-clamp-2">{it.name}</p>}
               </div>
             ))}
-          </div>
-        )}
+        </div>
       </div>
     </section>
   );

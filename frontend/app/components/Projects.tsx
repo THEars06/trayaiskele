@@ -38,7 +38,7 @@ const Projects = () => {
   const [lightbox, setLightbox] = useState<number | null>(null);
 
   useEffect(() => {
-    fetch(`${API_BASE}/projects`)
+    fetch(`${API_BASE}/projects`, { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => Array.isArray(d) && setProjects(d))
       .catch(() => {})
@@ -90,6 +90,8 @@ const Projects = () => {
     return [];
   }, [active]);
 
+  if (!loaded || projects.length === 0) return null;
+
   return (
     <section id="projeler" className="section bg-[#F8FAFC]">
       <div className="container">
@@ -104,14 +106,7 @@ const Projects = () => {
           <p className="section-subtitle">Başarıyla tamamladığımız iskele ve kalıp sistemi projelerinden örnekler.</p>
         </div>
 
-        {!loaded ? (
-          <div className="flex justify-center py-12">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#D91E26]" />
-          </div>
-        ) : projects.length === 0 ? (
-          <p className="text-center text-gray-500 py-8">Henüz proje eklenmemiş.</p>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-7">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-7">
             {projects.map((p) => {
               const cover = p.cover || p.images?.[0]?.image || '';
               return (
@@ -149,8 +144,7 @@ const Projects = () => {
                 </button>
               );
             })}
-          </div>
-        )}
+        </div>
       </div>
 
       {activeId && (
