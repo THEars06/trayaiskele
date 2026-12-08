@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const PUBLIC_ALLOWED_PATHS = new Set(["/", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/icon.png", "/googlec42fa4ace3373ddb.html"]);
+const PUBLIC_ALLOWED_PATHS = new Set(["/", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/icon.png", "/apple-icon.png", "/llms.txt", "/llms-full.txt", "/googlec42fa4ace3373ddb.html"]);
 
 const SECTION_REDIRECTS: Record<string, string> = {
   "/galeri": "/#galeri",
   "/referanslar": "/#referanslar",
   "/projeler": "/#projeler",
 };
+
+const NOT_FOUND_HTML = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Sayfa bulunamadı | Trakya İskele Metal</title><link rel="icon" href="/favicon-48x48.png" sizes="48x48" type="image/png"><style>body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#F8FAFC;color:#111317;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px}main{max-width:520px}p.c{color:#B2151C;font-weight:600;letter-spacing:.1em;margin:0 0 8px}h1{font-size:2rem;margin:0 0 12px}p{color:#4b5563;line-height:1.6}a{display:inline-block;margin:6px;padding:12px 22px;border-radius:12px;font-weight:600;text-decoration:none}a.p{background:#D91E26;color:#fff}a.s{border:1px solid #d1d5db;color:#111317;background:#fff}</style></head><body><main><p class="c">404</p><h1>Aradığınız sayfa bulunamadı</h1><p>Adres değişmiş ya da kaldırılmış olabilir. Çorlu ve Trakya'da iskele kiralama hizmetlerimize ana sayfadan ulaşabilirsiniz.</p><a class="p" href="/">Ana sayfaya dön</a><a class="s" href="/#contact">Teklif al</a></main></body></html>`;
 
 const PANEL_ALLOWED_PATHS = new Set([
   "/panel",
@@ -64,7 +66,15 @@ export function middleware(request: NextRequest) {
     isStaticAsset;
 
   if (!isAllowed) {
-    return NextResponse.redirect(new URL("/", getPublicOrigin(request)));
+    // Gerçek 404: bilinmeyen adresler ana sayfaya yönlendirilmez (soft-404 olmaz).
+    return new NextResponse(NOT_FOUND_HTML, {
+      status: 404,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Robots-Tag": "noindex",
+        "Cache-Control": "no-store",
+      },
+    });
   }
 
   const response = NextResponse.next();

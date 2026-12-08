@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { API_BASE, getImageSrc } from '@/lib/api';
+import { API_BASE, getImageSrc, cleanText } from '@/lib/api';
+import { useSiteData } from '@/lib/SiteData';
 
 interface ReferenceItem {
   id: string;
@@ -11,8 +12,9 @@ interface ReferenceItem {
 }
 
 const References = () => {
-  const [items, setItems] = useState<ReferenceItem[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const initial = useSiteData().references as ReferenceItem[] | undefined;
+  const [items, setItems] = useState<ReferenceItem[]>(initial ?? []);
+  const [loaded, setLoaded] = useState(initial !== undefined);
 
   useEffect(() => {
     fetch(`${API_BASE}/references`, { cache: "no-store" })
@@ -28,7 +30,7 @@ const References = () => {
     <section id="referanslar" className="section bg-[#F8FAFC]">
       <div className="container">
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#D91E26]/10 text-[#D91E26] font-semibold rounded-full text-xs sm:text-sm tracking-wider uppercase mb-4">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#D91E26]/10 text-[#B2151C] font-semibold rounded-full text-xs sm:text-sm tracking-wider uppercase mb-4">
             <span className="w-1.5 h-1.5 rounded-full bg-[#D91E26]" />
             REFERANSLARIMIZ
           </span>
@@ -47,7 +49,7 @@ const References = () => {
                 <div className="relative w-full h-full">
                   <Image
                     src={getImageSrc(it.logo)}
-                    alt={it.name || 'Referans'}
+                    alt={cleanText(it.name) ? `${cleanText(it.name)} – Trakya İskele Metal referans firması logosu` : 'Trakya İskele Metal referans firması logosu'}
                     fill
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
                     className="object-contain"

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { API_BASE } from '@/lib/api';
+import { useSiteData } from '@/lib/SiteData';
 
 interface ContactInfoItem {
   key: string;
@@ -9,11 +10,11 @@ interface ContactInfoItem {
 }
 
 const FALLBACK: Record<string, string> = {
-  phone: '+90 5338604263',
+  phone: '',
   phone2: '',
   email: 'info@trakyaiskelemetal.com',
   email2: '',
-  address: 'Organize Sanayi Bölgesi, Trakya / Tekirdağ',
+  address: '',
   mondayHours: '08:00 - 18:30',
   tuesdayHours: '08:00 - 18:30',
   wednesdayHours: '08:00 - 18:30',
@@ -42,7 +43,8 @@ const normalizeWaPhone = (raw: string) => {
 };
 
 const Contact = () => {
-  const [info, setInfo] = useState<Record<string, string>>(FALLBACK);
+  const initialContact = useSiteData().contact;
+  const [info, setInfo] = useState<Record<string, string>>({ ...FALLBACK, ...(initialContact || {}) });
   const [wpSettings, setWpSettings] = useState<{ phone: string; message: string } | null>(null);
   const [form, setForm] = useState({ ...EMPTY_FORM });
   const [formState, setFormState] = useState<'idle' | 'sending' | 'done'>('idle');
@@ -124,7 +126,7 @@ const Contact = () => {
       <div className="container mx-auto px-4 sm:px-6">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#D91E26]/10 text-[#D91E26] font-semibold rounded-full text-xs sm:text-sm tracking-wider uppercase mb-4">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#D91E26]/10 text-[#B2151C] font-semibold rounded-full text-xs sm:text-sm tracking-wider uppercase mb-4">
             <span className="w-1.5 h-1.5 rounded-full bg-[#D91E26]" />
             TEKLİF &amp; İLETİŞİM
           </span>
@@ -213,6 +215,7 @@ const Contact = () => {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1.5">Talep Konusu</label>
                   <select
+                    aria-label="Talep konusu"
                     value={form.subject}
                     onChange={(e) => set('subject', e.target.value)}
                     className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D91E26] focus:border-transparent transition-all text-sm sm:text-base"

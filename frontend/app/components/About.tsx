@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { API_BASE, getImageSrc } from '@/lib/api';
+import { API_BASE, getImageSrc, getImageAlt } from '@/lib/api';
+import Image from 'next/image';
+import { useSiteData } from '@/lib/SiteData';
 
 interface AboutStat {
   id: string;
@@ -39,9 +41,18 @@ const fallbackFeatures: AboutFeature[] = [
 ];
 
 const About = () => {
-  const [stats, setStats] = useState<AboutStat[]>(fallbackStats);
-  const [features, setFeatures] = useState<AboutFeature[]>(fallbackFeatures);
-  const [content, setContent] = useState(DEFAULT_CONTENT);
+  const initial = useSiteData();
+  const [stats, setStats] = useState<AboutStat[]>(
+    initial.aboutStats && initial.aboutStats.length > 0 ? (initial.aboutStats as AboutStat[]) : fallbackStats,
+  );
+  const [features, setFeatures] = useState<AboutFeature[]>(
+    initial.aboutFeatures && initial.aboutFeatures.length > 0 ? (initial.aboutFeatures as AboutFeature[]) : fallbackFeatures,
+  );
+  const [content, setContent] = useState({
+    heroTitle: initial.contact?.['about.heroTitle'] || DEFAULT_CONTENT.heroTitle,
+    heroDescription: initial.contact?.['about.heroDescription'] || DEFAULT_CONTENT.heroDescription,
+    heroImage: initial.contact?.['about.heroImage'] || DEFAULT_CONTENT.heroImage,
+  });
 
   const renderTitle = () => {
     const parts = content.heroTitle.trim().split(' ');
@@ -96,10 +107,13 @@ const About = () => {
           <div className="relative pt-4 pb-16 sm:pb-20 lg:pb-0 flex justify-center lg:justify-start">
             <div className="relative w-full max-w-md lg:max-w-lg">
               <div className="relative aspect-square rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-gray-100 bg-[#111317]">
-                <img
+                <Image
                   src={getImageSrc(content.heroImage)}
-                  alt="TRAKYA İSKELE METAL Depo ve Mühendislik"
-                  className="w-full h-full object-cover"
+                  alt={getImageAlt(content.heroImage, 'Trakya İskele Metal iskele kurulum ve mühendislik ekibi')}
+                  fill
+                  sizes="(max-width: 1024px) 90vw, 512px"
+                  quality={70}
+                  className="object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#111317]/50 via-transparent to-transparent" />
               </div>
@@ -112,7 +126,7 @@ const About = () => {
                 <div className="bg-[#111317] text-white rounded-2xl shadow-2xl p-4 sm:p-5 grid grid-cols-4 gap-2 border border-white/10">
                   {stats.map((stat, index) => (
                     <div key={stat.id || index} className="text-center border-r border-white/10 last:border-r-0 px-1">
-                      <div className="text-sm sm:text-lg font-extrabold text-[#D91E26]">{stat.number}</div>
+                      <div className="text-sm sm:text-lg font-extrabold text-[#FF4A52]">{stat.number}</div>
                       <div className="text-[10px] sm:text-xs text-gray-300 leading-tight mt-0.5">{stat.label}</div>
                     </div>
                   ))}
@@ -125,7 +139,7 @@ const About = () => {
           <div className="pt-8 lg:pt-0">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#D91E26]/10 border border-[#D91E26]/20 rounded-full mb-5">
               <span className="w-2 h-2 bg-[#D91E26] rounded-full animate-pulse" />
-              <span className="text-xs sm:text-sm font-semibold text-[#D91E26] uppercase tracking-wider">Kurumsal</span>
+              <span className="text-xs sm:text-sm font-semibold text-[#B2151C] uppercase tracking-wider">Kurumsal</span>
             </div>
 
             <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-[#111317] mb-5 leading-tight">
@@ -150,7 +164,7 @@ const About = () => {
                     </svg>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h4 className="font-bold text-[#111317] text-base sm:text-lg mb-0.5">{feature.title}</h4>
+                    <h3 className="font-bold text-[#111317] text-base sm:text-lg mb-0.5">{feature.title}</h3>
                     <p className="text-sm sm:text-base text-gray-500">{feature.description}</p>
                   </div>
                 </div>

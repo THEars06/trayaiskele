@@ -83,7 +83,7 @@ const Navbar = () => {
             <div className="relative h-11 w-44 sm:h-12 sm:w-52 lg:h-14 lg:w-60 transition-transform duration-300 group-hover:scale-[1.02]">
               <Image
                 src="/trakya-logo.png?v=2"
-                alt="TRAKYA İSKELE METAL Logo"
+                alt="Trakya İskele Metal logosu"
                 fill
                 priority
                 unoptimized

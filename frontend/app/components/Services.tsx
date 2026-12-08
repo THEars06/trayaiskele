@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { API_BASE, getImageSrc } from '@/lib/api';
+import { API_BASE, getImageSrc, getImageAlt, cleanText, titleAlt } from '@/lib/api';
+import Image from 'next/image';
+import { useSiteData } from '@/lib/SiteData';
 
 interface ServiceItem {
   id: string;
@@ -13,9 +15,9 @@ interface ServiceItem {
 }
 
 const DEFAULT_CONTENT = {
-  title: 'İskele & Kalıp Kiralama Sistemlerimiz',
+  title: 'Kiralık İskele ve Kalıp Sistemleri',
   subtitle:
-    'TRAKYA İSKELE METAL olarak konut, ticari yapı ve endüstriyel projeleriniz için sertifikalı, güvenli ve ekonomik iskele kiralama çözümleri sunuyoruz.',
+    "Trakya İskele Metal olarak Çorlu, Tekirdağ ve Trakya'da konut, ticari yapı ve endüstriyel projeleriniz için cephe iskelesi, flanşlı iskele ve kalıp iskelesi kiralama hizmeti veriyoruz.",
 };
 
 const fallbackServices: ServiceItem[] = [
@@ -76,8 +78,14 @@ const fallbackServices: ServiceItem[] = [
 ];
 
 const Services = () => {
-  const [services, setServices] = useState<ServiceItem[]>(fallbackServices);
-  const [content, setContent] = useState(DEFAULT_CONTENT);
+  const initial = useSiteData();
+  const [services, setServices] = useState<ServiceItem[]>(
+    initial.services && initial.services.length > 0 ? (initial.services as ServiceItem[]) : fallbackServices,
+  );
+  const [content, setContent] = useState({
+    title: initial.contact?.['services.title'] || DEFAULT_CONTENT.title,
+    subtitle: initial.contact?.['services.subtitle'] || DEFAULT_CONTENT.subtitle,
+  });
 
   useEffect(() => {
     fetch(`${API_BASE}/services`)
@@ -113,7 +121,7 @@ const Services = () => {
       <div className="container">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#D91E26]/10 text-[#D91E26] font-semibold rounded-full text-xs sm:text-sm tracking-wider uppercase mb-4">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#D91E26]/10 text-[#B2151C] font-semibold rounded-full text-xs sm:text-sm tracking-wider uppercase mb-4">
             <span className="w-1.5 h-1.5 rounded-full bg-[#D91E26]" />
             SİSTEMLER &amp; HİZMETLER
           </span>
@@ -131,10 +139,13 @@ const Services = () => {
               {/* Image */}
               <div className="relative h-52 bg-[#111317] overflow-hidden">
                 {service.image ? (
-                  <img
+                  <Image
                     src={getImageSrc(service.image)}
-                    alt={service.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    alt={getImageAlt(service.image, titleAlt(service.title))}
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    quality={70}
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-[#181B22] text-gray-500 text-sm font-medium">
@@ -153,7 +164,7 @@ const Services = () => {
                   {service.title}
                 </h3>
                 <p className="text-sm text-gray-600 leading-relaxed mb-5 flex-grow break-words">
-                  {service.description}
+                  {service.description || `${cleanText(service.title)} için ölçü, süre ve proje konumunu paylaşın; kiralama teklifinizi hazırlayalım.`}
                 </p>
                 <a
                   href="#contact"

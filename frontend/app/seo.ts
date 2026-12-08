@@ -1,46 +1,32 @@
 import type { Metadata } from 'next';
+import { SEO_IMAGES, cleanText } from '@/lib/api';
 
 export const siteConfig = {
-  name: 'TRAKYA İSKELE METAL',
+  /** Google site adı / marka (doğru yazım: baş harfleri büyük) */
+  name: 'Trakya İskele Metal',
   shortName: 'Trakya İskele Metal',
+  alternateNames: ['Trakya İskele', 'TRAKYA İSKELE METAL', 'trakyaiskele.com'],
   url: (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, ''),
+  title: 'İskele Kiralama Çorlu & Tekirdağ | Trakya İskele Metal',
   description:
-    'TRAKYA İSKELE METAL; Tekirdağ, Çorlu, Çerkezköy, Edirne, Kırklareli ve Marmara genelinde TS EN 12810 / 12811 sertifikalı dış cephe iskelesi, flanşlı iskele ve kalıp altı iskele kiralama, kurulum ve mühendislik çözümleri sunar.',
-  phone: '+90 5338604263',
-  email: 'info@trakyaiskelemetal.com',
-  address: 'Organize Sanayi Bölgesi, Trakya / Tekirdağ',
+    "Çorlu'da kiralık iskele: cephe iskelesi kiralama, flanşlı ve kalıp altı iskele, kurulum ve söküm. Tekirdağ, Çerkezköy, Edirne, Kırklareli ve Trakya'ya hizmet.",
+  phone: '',
+  email: '',
+  address: '',
   ogImage: '/og-image.jpg',
-  logo: '/trakya-logo.png',
+  logo: '/icon.png',
   locale: 'tr_TR',
 };
 
-export const defaultKeywords = [
-  'Trakya İskele Metal',
-  'Trakya İskele',
-  'iskele kiralama',
-  'iskele kiralama fiyatları',
-  'dış cephe iskelesi kiralama',
-  'güvenlikli dış cephe iskelesi',
-  'H tipi iskele kiralama',
-  'flanşlı iskele kiralama',
-  'ringlock iskele sistemleri',
-  'kalıp altı iskele kiralama',
-  'ağır yük iskelesi',
-  'teleskopik dikme kiralama',
-  'mobil tekerlekli iskele kiralama',
-  'iskele kurulum ve söküm',
-  'TS EN 12810 iskele',
-  'TS EN 12811 iskele',
-  'Tekirdağ iskele kiralama',
-  'Çorlu iskele kiralama',
-  'Çerkezköy iskele kiralama',
-  'Kapaklı iskele kiralama',
-  'Ergene iskele kiralama',
-  'Lüleburgaz iskele kiralama',
-  'Edirne iskele kiralama',
-  'Kırklareli iskele kiralama',
-  'Silivri iskele kiralama',
-  'Marmara iskele sistemleri',
+/** Sitedeki içerikte (SSS / hizmet bölgesi metinleri) geçen hizmet bölgeleri. */
+export const SERVICE_AREAS: Array<{ type: 'City' | 'AdministrativeArea' | 'Place'; name: string }> = [
+  { type: 'City', name: 'Çorlu' },
+  { type: 'AdministrativeArea', name: 'Tekirdağ' },
+  { type: 'City', name: 'Çerkezköy' },
+  { type: 'AdministrativeArea', name: 'Edirne' },
+  { type: 'AdministrativeArea', name: 'Kırklareli' },
+  { type: 'Place', name: 'Trakya' },
+  { type: 'Place', name: 'Marmara Bölgesi' },
 ];
 
 export function absoluteUrl(path = '/') {
@@ -51,14 +37,16 @@ export function createSeoMetadata({
   title,
   description,
   path = '/',
-  keywords = [],
   noIndex = false,
+  geo,
 }: {
   title: string;
   description: string;
   path?: string;
-  keywords?: string[];
   noIndex?: boolean;
+  geo?: { latitude: number; longitude: number };
+  /** Geriye dönük uyumluluk için kabul edilir; meta keywords Google tarafından kullanılmadığı için yazılmaz. */
+  keywords?: string[];
 }): Metadata {
   const fullTitle =
     title.includes(siteConfig.shortName) || title.includes(siteConfig.name)
@@ -71,7 +59,6 @@ export function createSeoMetadata({
     metadataBase: new URL(siteConfig.url),
     title: fullTitle,
     description,
-    keywords: [...defaultKeywords, ...keywords],
     alternates: {
       canonical: url,
       languages: {
@@ -98,11 +85,13 @@ export function createSeoMetadata({
     },
     other: {
       'geo.region': 'TR-59',
-      'geo.placename': 'Tekirdağ, Trakya',
-      'geo.position': '41.1592;27.8000',
-      ICBM: '41.1592, 27.8000',
-      'DC.title': fullTitle,
-      'revisit-after': '7 days',
+      'geo.placename': 'Çorlu, Tekirdağ',
+      ...(geo
+        ? {
+            'geo.position': `${geo.latitude};${geo.longitude}`,
+            ICBM: `${geo.latitude}, ${geo.longitude}`,
+          }
+        : {}),
     },
     robots: noIndex
       ? { index: false, follow: false }
@@ -129,7 +118,7 @@ export function createSeoMetadata({
           url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: `${siteConfig.name} - Güvenlikli İskele Kiralama Sistemleri`,
+          alt: `${siteConfig.name} – kiralık iskele ve kalıp sistemleri`,
         },
       ],
     },
@@ -149,57 +138,10 @@ export interface SeoJsonLdInput {
   sameAs?: string[];
   hours?: Record<string, string>;
   geo?: { latitude: number; longitude: number };
-  services?: Array<{ title: string; description: string }>;
+  services?: Array<{ title: string; description?: string; image?: string }>;
   faqs?: Array<{ question: string; answer: string }>;
-  reviewCount?: number;
-  ratingValue?: number;
+  gallery?: Array<{ image: string; caption?: string }>;
 }
-
-const DEFAULT_SEO_SERVICES = [
-  {
-    title: 'Güvenlikli Dış Cephe İskelesi (H Tipi)',
-    description: 'TS EN 12810 belgeli, çift korkuluklu ve çelik yürüme platformlu dış cephe çalışma iskelesi kiralama.',
-  },
-  {
-    title: 'Flanşlı (Ringlock) İskele Sistemleri',
-    description: 'Endüstriyel tesisler ve karmaşık mimari cepheler için modüler flanşlı iskele sistemleri.',
-  },
-  {
-    title: 'Kalıp Altı Ağır Yük İskelesi',
-    description: 'Köprü, viyadük ve yüksek tavanlı döşemeler için yüksek taşıma kapasiteli kalıp altı taşıyıcı iskele.',
-  },
-  {
-    title: 'Teleskopik Dikme & Kiriş Sistemleri',
-    description: 'Galvanizli teleskopik dikmeler ve H20 ahşap kiriş kiralama çözümleri.',
-  },
-  {
-    title: 'Mobil Tekerlekli İskele Kiralama',
-    description: 'Kilitlenebilir tekerlekli, pratik ve güvenli mobil çalışma kuleleri.',
-  },
-  {
-    title: 'Kurulum, Söküm & Mühendislik Desteği',
-    description: 'MYK belgeli ekiplerle proje çizimi, statik hesap, nakliye, montaj ve demontaj hizmetleri.',
-  },
-];
-
-const DEFAULT_SEO_FAQS = [
-  {
-    question: 'İskele kiralama süresi en az ne kadar olabilir?',
-    answer: 'Projenizin ihtiyacına göre haftalık, aylık veya uzun dönemli kiralama seçenekleri sunuyoruz.',
-  },
-  {
-    question: 'Kurulum, söküm ve nakliye hizmetini siz mi sağlıyorsunuz?',
-    answer: 'Evet. Kendi araç filomuzla sevkiyat yapıyor, MYK belgeli uzman ekiplerimizle güvenli kurulum ve söküm sağlıyoruz.',
-  },
-  {
-    question: 'İskele sistemleriniz TSE ve iş güvenliği standartlarına uygun mu?',
-    answer: 'Tüm iskele sistemlerimiz TS EN 12810 ve TS EN 12811 standartlarına uygun, sıcak daldırma galvanizli ve sertifikalıdır.',
-  },
-  {
-    question: 'Hangi bölgelere hizmet veriyorsunuz?',
-    answer: 'Tekirdağ, Çorlu, Çerkezköy, Edirne ve Kırklareli başta olmak üzere tüm Trakya ve Marmara Bölgesi genelinde hizmet veriyoruz.',
-  },
-];
 
 const DAY_KEYS: Array<[string, string]> = [
   ['mondayHours', 'Monday'],
@@ -235,128 +177,171 @@ export function parseGeo(mapEmbed?: string) {
   return { latitude: parseFloat(lat[1]), longitude: parseFloat(lng[1]) };
 }
 
+/** "Hatip, Koşubayırı Sk. No:36, 59860 Çorlu/Tekirdağ, Türkiye" gibi adresi parçalar. */
+export function parseAddress(address?: string) {
+  const raw = cleanText(address);
+  if (!raw) return undefined;
+  const m = raw.match(/^(.*?),?\s*(\d{5})\s+([^,/]+)\/([^,]+)/);
+  if (m) {
+    return {
+      '@type': 'PostalAddress',
+      streetAddress: m[1].trim(),
+      postalCode: m[2],
+      addressLocality: m[3].trim(),
+      addressRegion: m[4].trim(),
+      addressCountry: 'TR',
+    };
+  }
+  return { '@type': 'PostalAddress', streetAddress: raw, addressCountry: 'TR' };
+}
+
+const areaServedLd = () => SERVICE_AREAS.map((a) => ({ '@type': a.type, name: a.name }));
+
+const imageUrl = (img: string) => {
+  if (!img) return '';
+  if (img.startsWith('http')) return img;
+  if (SEO_IMAGES[img]) return absoluteUrl(SEO_IMAGES[img].src);
+  if (img.startsWith('/uploads')) return `${(process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '')}${img}`;
+  return absoluteUrl(img);
+};
+
 export function buildStructuredData(input: SeoJsonLdInput = {}) {
-  const phone = (input.phone || siteConfig.phone || '').replace(/[^\d+]/g, '');
-  const email = input.email || siteConfig.email;
-  const address = input.address || siteConfig.address;
+  const phone = (input.phone || '').replace(/[^\d+]/g, '');
+  const email = input.email || '';
+  const address = parseAddress(input.address);
   const openingHours = parseOpeningHours(input.hours);
-  const services = input.services && input.services.length > 0 ? input.services : DEFAULT_SEO_SERVICES;
-  const faqs = input.faqs && input.faqs.length > 0 ? input.faqs : DEFAULT_SEO_FAQS;
+  const services = (input.services || []).filter((s) => s.title);
+  const faqs = (input.faqs || []).filter((f) => f.question && f.answer);
   const sameAs = (input.sameAs || []).filter(Boolean);
+  const orgId = `${siteConfig.url}/#organization`;
+  const websiteId = `${siteConfig.url}/#website`;
+
+  // Sitede kullanılan hazır iskele görselleri + galeriden ilk görseller (ImageObject)
+  const staticImages = Object.values(SEO_IMAGES).map((v) => ({ url: absoluteUrl(v.src), caption: v.alt }));
+  const galleryImages = (input.gallery || [])
+    .filter((g) => g.image)
+    .slice(0, 12)
+    .map((g, i) => ({
+      url: imageUrl(g.image),
+      caption: cleanText(g.caption) || `Trakya İskele Metal iskele çalışması ${i + 1}`,
+    }));
+  const imageObjects = [...staticImages, ...galleryImages].map((img, i) => ({
+    '@type': 'ImageObject',
+    '@id': `${siteConfig.url}/#image-${i + 1}`,
+    url: img.url,
+    contentUrl: img.url,
+    caption: img.caption,
+    name: img.caption,
+    inLanguage: 'tr-TR',
+  }));
+  const primaryImage = { '@type': 'ImageObject', '@id': `${siteConfig.url}/#primaryimage`, url: absoluteUrl(siteConfig.ogImage), contentUrl: absoluteUrl(siteConfig.ogImage), width: 1200, height: 630, caption: `${siteConfig.name} – kiralık iskele ve kalıp sistemleri` };
 
   return {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'WebSite',
-        '@id': `${siteConfig.url}/#website`,
-        url: siteConfig.url,
+        '@id': websiteId,
+        url: `${siteConfig.url}/`,
         name: siteConfig.name,
+        alternateName: siteConfig.alternateNames,
         description: siteConfig.description,
         inLanguage: 'tr-TR',
+        publisher: { '@id': orgId },
       },
       {
-        '@type': 'HomeAndConstructionBusiness',
-        '@id': `${siteConfig.url}/#organization`,
-        name: siteConfig.name,
-        url: siteConfig.url,
-        logo: absoluteUrl(siteConfig.logo),
-        image: absoluteUrl(siteConfig.ogImage),
+        '@type': 'WebPage',
+        '@id': `${siteConfig.url}/#webpage`,
+        url: `${siteConfig.url}/`,
+        name: siteConfig.title,
         description: siteConfig.description,
+        inLanguage: 'tr-TR',
+        isPartOf: { '@id': websiteId },
+        about: { '@id': orgId },
+        primaryImageOfPage: { '@id': `${siteConfig.url}/#primaryimage` },
+      },
+      primaryImage,
+      {
+        '@type': 'HomeAndConstructionBusiness',
+        '@id': orgId,
+        name: siteConfig.name,
+        alternateName: siteConfig.alternateNames,
+        url: `${siteConfig.url}/`,
+        logo: {
+          '@type': 'ImageObject',
+          '@id': `${siteConfig.url}/#logo`,
+          url: absoluteUrl(siteConfig.logo),
+          contentUrl: absoluteUrl(siteConfig.logo),
+          width: 512,
+          height: 512,
+          caption: siteConfig.name,
+        },
+        image: [absoluteUrl(siteConfig.ogImage), ...staticImages.slice(0, 4).map((i) => i.url)],
+        description: siteConfig.description,
+        slogan: 'Çorlu ve Trakya\'da iskele ve kalıp sistemleri kiralama',
         ...(phone ? { telephone: phone } : {}),
         ...(email ? { email } : {}),
-        ...(address
+        ...(address ? { address } : {}),
+        ...(input.geo ? { geo: { '@type': 'GeoCoordinates', ...input.geo } } : {}),
+        areaServed: areaServedLd(),
+        ...(phone || email
           ? {
-              address: {
-                '@type': 'PostalAddress',
-                streetAddress: address,
-                addressRegion: 'Tekirdağ',
-                addressCountry: 'TR',
+              contactPoint: [
+                {
+                  '@type': 'ContactPoint',
+                  contactType: 'customer service',
+                  ...(phone ? { telephone: phone } : {}),
+                  ...(email ? { email } : {}),
+                  areaServed: 'TR',
+                  availableLanguage: ['Turkish'],
+                },
+              ],
+            }
+          : {}),
+        ...(openingHours.length > 0 ? { openingHoursSpecification: openingHours } : {}),
+        ...(sameAs.length > 0 ? { sameAs } : {}),
+        ...(services.length > 0
+          ? {
+              hasOfferCatalog: {
+                '@type': 'OfferCatalog',
+                name: 'İskele ve Kalıp Sistemleri Kiralama',
+                itemListElement: services.map((_, i) => ({
+                  '@type': 'Offer',
+                  itemOffered: { '@id': `${siteConfig.url}/#service-${i + 1}` },
+                })),
               },
             }
           : {}),
-        ...(input.geo ? { geo: { '@type': 'GeoCoordinates', ...input.geo } } : {}),
-        areaServed: [
-          'Trakya',
-          'Tekirdağ',
-          'Çorlu',
-          'Çerkezköy',
-          'Kapaklı',
-          'Ergene',
-          'Lüleburgaz',
-          'Edirne',
-          'Kırklareli',
-          'Silivri',
-          'İstanbul',
-          'Marmara',
-        ],
-        ...(openingHours.length > 0 ? { openingHoursSpecification: openingHours } : {}),
-        ...(sameAs.length > 0 ? { sameAs } : {}),
-        aggregateRating: {
-          '@type': 'AggregateRating',
-          ratingValue: String(input.ratingValue || 4.9),
-          reviewCount: String(input.reviewCount || 48),
-          bestRating: '5',
-          worstRating: '1',
-        },
-        hasOfferCatalog: {
-          '@type': 'OfferCatalog',
-          name: 'İskele & Kalıp Kiralama Sistemleri',
-          itemListElement: services.map((s) => ({
-            '@type': 'Offer',
-            itemOffered: {
-              '@type': 'Service',
-              name: s.title,
-              description: s.description,
-              provider: { '@id': `${siteConfig.url}/#organization` },
+      },
+      ...services.map((s, i) => ({
+        '@type': 'Service',
+        '@id': `${siteConfig.url}/#service-${i + 1}`,
+        name: s.title,
+        serviceType: 'İskele ve kalıp sistemleri kiralama',
+        ...(cleanText(s.description) ? { description: cleanText(s.description) } : {}),
+        url: `${siteConfig.url}/#services`,
+        provider: { '@id': orgId },
+        areaServed: areaServedLd(),
+        ...(s.image ? { image: imageUrl(s.image) } : {}),
+      })),
+      ...imageObjects,
+      ...(faqs.length > 0
+        ? [
+            {
+              '@type': 'FAQPage',
+              '@id': `${siteConfig.url}/#faq`,
+              inLanguage: 'tr-TR',
+              mainEntity: faqs.map((f) => ({
+                '@type': 'Question',
+                name: f.question,
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: f.answer,
+                },
+              })),
             },
-          })),
-        },
-      },
-      {
-        '@type': 'BreadcrumbList',
-        '@id': `${siteConfig.url}/#breadcrumb`,
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Ana Sayfa',
-            item: siteConfig.url,
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: 'Sistemler & Hizmetler',
-            item: `${siteConfig.url}/#services`,
-          },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: 'İskele Hesaplama',
-            item: `${siteConfig.url}/#hesaplama`,
-          },
-          {
-            '@type': 'ListItem',
-            position: 4,
-            name: 'İletişim & Teklif',
-            item: `${siteConfig.url}/#contact`,
-          },
-        ],
-      },
-      {
-        '@type': 'FAQPage',
-        '@id': `${siteConfig.url}/#faq`,
-        mainEntity: faqs.map((f) => ({
-          '@type': 'Question',
-          name: f.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: f.answer,
-          },
-        })),
-      },
+          ]
+        : []),
     ],
   };
 }
-
-export const organizationJsonLd = buildStructuredData();

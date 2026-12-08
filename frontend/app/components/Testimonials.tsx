@@ -169,7 +169,7 @@ const Testimonials = () => {
                       {testimonial.name.charAt(0)}
                     </div>
                     <div className="min-w-0">
-                      <h4 className="font-bold text-white text-sm sm:text-base truncate">{testimonial.name}</h4>
+                      <h3 className="font-bold text-white text-sm sm:text-base truncate">{testimonial.name}</h3>
                       <p className="text-xs sm:text-sm text-gray-400 truncate">
                         {[testimonial.petType, testimonial.petName].filter(Boolean).join(' · ')}
                       </p>

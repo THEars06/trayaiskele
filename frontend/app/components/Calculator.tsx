@@ -297,7 +297,7 @@ const Calculator = () => {
                         >
                           {val}
                         </span>
-                        <span className="text-xs text-gray-500 font-medium">Adet</span>
+                        <span className="text-xs text-gray-400 font-medium">Adet</span>
                       </div>
                     </div>
                   );

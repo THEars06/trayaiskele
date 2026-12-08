@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { API_BASE } from '@/lib/api';
+import { useSiteData } from '@/lib/SiteData';
 
 interface FaqItem {
   id: string;
@@ -56,7 +57,8 @@ const fallbackFaqs: FaqItem[] = [
 
 const Faq = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const [faqs, setFaqs] = useState<FaqItem[]>(fallbackFaqs);
+  const initialFaq = useSiteData().faq as FaqItem[] | undefined;
+  const [faqs, setFaqs] = useState<FaqItem[]>(initialFaq && initialFaq.length > 0 ? initialFaq : fallbackFaqs);
 
   useEffect(() => {
     fetch(`${API_BASE}/faq`)
@@ -76,7 +78,7 @@ const Faq = () => {
       <div className="container mx-auto px-4 sm:px-6">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#D91E26]/10 text-[#D91E26] font-semibold rounded-full text-xs sm:text-sm tracking-wider uppercase mb-4">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#D91E26]/10 text-[#B2151C] font-semibold rounded-full text-xs sm:text-sm tracking-wider uppercase mb-4">
             <span className="w-1.5 h-1.5 rounded-full bg-[#D91E26]" />
             MERAK EDİLENLER
           </span>

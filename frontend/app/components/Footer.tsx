@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { API_BASE } from '@/lib/api';
+import { useSiteData } from '@/lib/SiteData';
 import { usePublicContentFlags } from '@/lib/usePublicContentFlags';
 
 type ContactKeys =
@@ -16,15 +17,15 @@ type ContactKeys =
 type ServiceItem = { id: string; title: string; order: number; isActive?: boolean };
 
 const FALLBACK_CONTACT = {
-  address: 'Organize Sanayi Bölgesi, Trakya / Tekirdağ',
-  phone: '+90 5338604263',
-  email: 'info@trakyaiskelemetal.com',
+  address: '',
+  phone: '',
+  email: '',
   whatsapp: '',
   facebook: '',
   instagram: '',
   twitter: '',
   brandText:
-    'TRAKYA İSKELE METAL; TS EN 12810 / 12811 sertifikalı güvenlikli dış cephe, flanşlı ve kalıp altı iskele kiralama çözümleriyle projelerinizin güvenilir çözüm ortağıdır.',
+    "Trakya İskele Metal; Çorlu merkezli olarak cephe iskelesi, flanşlı iskele ve kalıp altı iskele kiralama, kurulum ve söküm hizmeti verir.",
 };
 
 const FALLBACK_SERVICES: ServiceItem[] = [
@@ -36,8 +37,9 @@ const FALLBACK_SERVICES: ServiceItem[] = [
 ];
 
 const Footer = () => {
-  const [contact, setContact] = useState<Record<string, string>>({});
-  const [services, setServices] = useState<ServiceItem[]>([]);
+  const initialData = useSiteData();
+  const [contact, setContact] = useState<Record<string, string>>(initialData.contact || {});
+  const [services, setServices] = useState<ServiceItem[]>((initialData.services as ServiceItem[] | undefined) || []);
   const content = usePublicContentFlags();
 
   useEffect(() => {
@@ -113,7 +115,7 @@ const Footer = () => {
                 <div className="relative h-12 w-56">
                   <Image
                     src="/trakya-logo.png?v=2"
-                    alt="TRAKYA İSKELE METAL Logo"
+                    alt="Trakya İskele Metal logosu"
                     fill
                     unoptimized
                     className="object-contain object-left"
@@ -251,10 +253,10 @@ const Footer = () => {
 
           {/* Bottom Bar */}
           <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-400">
               © {currentYear} TRAKYA İSKELE METAL. Tüm hakları saklıdır.
             </p>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-gray-400">
               TS EN 12810 &amp; TS EN 12811 Güvenlikli İskele Sistemleri
             </p>
           </div>

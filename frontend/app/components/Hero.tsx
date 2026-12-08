@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { API_BASE, getImageSrc } from '@/lib/api';
+import Image from 'next/image';
+import { API_BASE, getImageSrc, getImageAlt, titleAlt } from '@/lib/api';
+import { useSiteData } from '@/lib/SiteData';
 
 interface HeroItem {
   id: string;
@@ -21,10 +23,10 @@ interface BannerConfig {
 
 const DEFAULT_BANNER: BannerConfig = {
   image: '/img/scaffolding-banner.jpg',
-  title: 'Yükseklerde Maksimum Güvenlik,',
-  highlight: 'Güçlü İskele Sistemleri',
+  title: "Çorlu ve Trakya'da Güvenli",
+  highlight: 'İskele Kiralama',
   description:
-    'Dış cephe, flanşlı ve kalıp altı iskele kiralama süreçlerinizde uluslararası standartlarda malzeme, hızlı lojistik ve uzman kurulum kadrosuyla projelerinize değer katıyoruz.',
+    'Çorlu merkezli Trakya İskele Metal ile cephe iskelesi, flanşlı iskele ve kalıp altı iskele kiralama; kurulum, söküm ve sevkiyat tek elden.',
 };
 
 const fallbackSections: HeroItem[] = [
@@ -66,11 +68,31 @@ const DEFAULT_HIGHLIGHTS: HighlightItem[] = [
   { label: 'Mühendislik', sub: 'Projelendirme & Statik Destek' },
 ];
 
+const bannerFromMap = (map: Record<string, string> = {}): BannerConfig => ({
+  image: map['hero.bannerImage'] || DEFAULT_BANNER.image,
+  title: map['hero.bannerTitle'] || DEFAULT_BANNER.title,
+  highlight: map['hero.bannerHighlight'] || DEFAULT_BANNER.highlight,
+  description: map['hero.bannerDescription'] || DEFAULT_BANNER.description,
+});
+
+const highlightsFromMap = (map: Record<string, string> = {}): HighlightItem[] => {
+  if (map['hero.highlights']) {
+    try {
+      const parsed = JSON.parse(map['hero.highlights']);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    } catch { /* fallback */ }
+  }
+  return DEFAULT_HIGHLIGHTS;
+};
+
 const Hero = () => {
+  const initial = useSiteData();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [sections, setSections] = useState<HeroItem[]>(fallbackSections);
-  const [banner, setBanner] = useState<BannerConfig>(DEFAULT_BANNER);
-  const [highlights, setHighlights] = useState<HighlightItem[]>(DEFAULT_HIGHLIGHTS);
+  const [sections, setSections] = useState<HeroItem[]>(
+    initial.hero && initial.hero.length > 0 ? (initial.hero as HeroItem[]) : fallbackSections,
+  );
+  const [banner, setBanner] = useState<BannerConfig>(bannerFromMap(initial.contact));
+  const [highlights, setHighlights] = useState<HighlightItem[]>(highlightsFromMap(initial.contact));
 
   const isVideoUrl = (src: string) => /\.(mp4|webm|ogg)$/i.test(src || '');
 
@@ -92,18 +114,8 @@ const Hero = () => {
         data.forEach((item: { key: string; value: string }) => {
           map[item.key] = item.value;
         });
-        setBanner({
-          image: map['hero.bannerImage'] || DEFAULT_BANNER.image,
-          title: map['hero.bannerTitle'] || DEFAULT_BANNER.title,
-          highlight: map['hero.bannerHighlight'] || DEFAULT_BANNER.highlight,
-          description: map['hero.bannerDescription'] || DEFAULT_BANNER.description,
-        });
-        if (map['hero.highlights']) {
-          try {
-            const parsed = JSON.parse(map['hero.highlights']);
-            if (Array.isArray(parsed) && parsed.length > 0) setHighlights(parsed);
-          } catch { /* fallback */ }
-        }
+        setBanner(bannerFromMap(map));
+        setHighlights(highlightsFromMap(map));
       })
       .catch(() => {});
   }, []);
@@ -130,10 +142,15 @@ const Hero = () => {
               playsInline
             />
           ) : (
-            <img
+            <Image
               src={getImageSrc(banner.image)}
-              alt="TRAKYA İSKELE METAL Banner"
-              className="absolute inset-0 w-full h-full object-cover"
+              alt={getImageAlt(banner.image, 'Şantiyede kurulu iskele sistemi – Trakya İskele Metal kiralık iskele')}
+              fill
+              priority
+              fetchPriority="high"
+              sizes="100vw"
+              quality={50}
+              className="object-cover"
             />
           )
         )}
@@ -199,7 +216,6 @@ const Hero = () => {
             key={section.id}
             onMouseEnter={() => setHoveredId(section.id)}
             onMouseLeave={() => setHoveredId(null)}
-            aria-label={`${section.title} sistemini incele`}
             className="group cursor-pointer relative overflow-hidden block h-56 sm:h-full border-b sm:border-b-0 sm:border-r border-white/10 last:border-0 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#D91E26]/60"
           >
             {isVideoUrl(section.bgImage) ? (
@@ -212,10 +228,13 @@ const Hero = () => {
                 playsInline
               />
             ) : (
-              <img
+              <Image
                 src={getImageSrc(section.bgImage)}
-                alt={section.title}
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                alt={getImageAlt(section.bgImage, titleAlt(section.title))}
+                fill
+                sizes="(max-width: 640px) 100vw, 33vw"
+                quality={65}
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
               />
             )}
 

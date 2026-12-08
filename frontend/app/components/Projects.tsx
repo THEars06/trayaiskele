@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { API_BASE, getImageSrc } from '@/lib/api';
+import { API_BASE, getImageSrc, cleanText } from '@/lib/api';
+import { useSiteData } from '@/lib/SiteData';
 import Lightbox from './Lightbox';
 
 interface ProjectImage {
@@ -32,8 +33,9 @@ function setProjeInUrl(id: string | null) {
 }
 
 const Projects = () => {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const initial = useSiteData().projects as Project[] | undefined;
+  const [projects, setProjects] = useState<Project[]>(initial ?? []);
+  const [loaded, setLoaded] = useState(initial !== undefined);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<number | null>(null);
 
@@ -96,7 +98,7 @@ const Projects = () => {
     <section id="projeler" className="section bg-[#F8FAFC]">
       <div className="container">
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#D91E26]/10 text-[#D91E26] font-semibold rounded-full text-xs sm:text-sm tracking-wider uppercase mb-4">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#D91E26]/10 text-[#B2151C] font-semibold rounded-full text-xs sm:text-sm tracking-wider uppercase mb-4">
             <span className="w-1.5 h-1.5 rounded-full bg-[#D91E26]" />
             PROJELERİMİZ
           </span>
@@ -120,7 +122,7 @@ const Projects = () => {
                     {cover ? (
                       <Image
                         src={getImageSrc(cover)}
-                        alt={p.title}
+                        alt={`${cleanText(p.title)} – iskele projesi`}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -206,7 +208,7 @@ const Projects = () => {
                         >
                           <Image
                             src={getImageSrc(img.image)}
-                            alt={`${active.title} - ${i + 1}`}
+                            alt={`${cleanText(active.title)} – iskele projesi görsel ${i + 1}`}
                             fill
                             sizes="(max-width: 640px) 50vw, 33vw"
                             className="object-cover hover:scale-105 transition-transform duration-300"
@@ -223,7 +225,7 @@ const Projects = () => {
                       >
                         <Image
                           src={getImageSrc(active.cover)}
-                          alt={active.title}
+                          alt={`${cleanText(active.title)} – iskele projesi`}
                           fill
                           sizes="80vw"
                           className="object-cover"

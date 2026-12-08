@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
   images: {
+    formats: ["image/avif", "image/webp"],
+    qualities: [50, 65, 70, 75],
+    minimumCacheTTL: 2592000,
     remotePatterns: [
       {
         protocol: "http",
