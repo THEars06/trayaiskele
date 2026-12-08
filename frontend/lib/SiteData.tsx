@@ -18,6 +18,7 @@ export interface SiteData {
   gallery?: any[];
   projects?: any[];
   references?: any[];
+  posts?: any[];
 }
 
 const Ctx = createContext<SiteData>({});

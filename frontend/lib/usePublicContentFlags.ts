@@ -7,6 +7,7 @@ export type PublicContentFlags = {
   projects: boolean;
   gallery: boolean;
   references: boolean;
+  blog: boolean;
 };
 
 async function hasItems(path: string): Promise<boolean> {
@@ -26,13 +27,14 @@ export function usePublicContentFlags(): PublicContentFlags {
     projects: false,
     gallery: false,
     references: false,
+    blog: false,
   });
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([hasItems('/projects'), hasItems('/gallery'), hasItems('/references')]).then(
-      ([projects, gallery, references]) => {
-        if (!cancelled) setFlags({ projects, gallery, references });
+    Promise.all([hasItems('/projects'), hasItems('/gallery'), hasItems('/references'), hasItems('/blog')]).then(
+      ([projects, gallery, references, blog]) => {
+        if (!cancelled) setFlags({ projects, gallery, references, blog });
       },
     );
     return () => {

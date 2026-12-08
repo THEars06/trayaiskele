@@ -25,10 +25,12 @@ const toAbs = (img: string) => {
 // Galeri, referanslar ve projeler ana sayfa bölümleridir; ayrı URL'leri sitemap'e eklenmez.
 // Görseller (hazır iskele görselleri + galeri + proje kapakları) ana sayfa girdisinin altında listelenir.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [gallery, projects] = await Promise.all([
+  const [gallery, projects, posts] = await Promise.all([
     fetchApi<Dated[]>('/gallery', 60),
     fetchApi<Dated[]>('/projects', 60),
+    fetchApi<Array<{ slug: string; image?: string; updatedAt: string; publishedAt?: string | null }>>('/blog', 60),
   ]);
+  const blog = Array.isArray(posts) ? posts : [];
   const gal = onlyActive(gallery);
   const proj = onlyActive(projects);
 
@@ -47,6 +49,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((d) => !isNaN(d.getTime()));
   const lastModified = new Date(Math.max(DEPLOY_TIME.getTime(), ...dates.map((d) => d.getTime())));
 
+  const blogLast = blog.length
+    ? new Date(Math.max(...blog.map((p) => new Date(p.updatedAt).getTime())))
+    : undefined;
+
   return [
     {
       url: absoluteUrl('/'),
@@ -55,5 +61,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1,
       images: [...images].slice(0, 1000),
     },
+    ...(blog.length
+      ? [
+          {
+            url: absoluteUrl('/blog'),
+            lastModified: blogLast,
+            changeFrequency: 'weekly' as const,
+            priority: 0.8,
+          },
+          ...blog.map((p) => ({
+            url: absoluteUrl(`/blog/${p.slug}`),
+            lastModified: new Date(p.updatedAt),
+            changeFrequency: 'monthly' as const,
+            priority: 0.7,
+            ...(p.image ? { images: [toAbs(p.image)] } : {}),
+          })),
+        ]
+      : []),
   ];
 }

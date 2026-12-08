@@ -1,133 +1,134 @@
-'use client';
-
-import { useEffect, useState } from 'react';
+import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
-import { API_BASE, getImageSrc } from '@/lib/api';
+import { notFound } from 'next/navigation';
+import { getImageSrc } from '@/lib/api';
+import { formatDateTr, getBlogPosts, postDate } from '@/lib/blog';
+import { absoluteUrl, createSeoMetadata, siteConfig } from '../seo';
 
-interface BlogPost {
-  id: string;
-  title: string;
-  excerpt: string;
-  content?: string;
-  image: string;
-  media?: BlogMedia[];
-  date: string;
-  readTime: string;
-  isActive?: boolean;
-}
+export const dynamic = 'force-dynamic';
 
-interface BlogMedia {
-  url: string;
-  type: 'image' | 'video';
-}
+const TITLE = 'İskele ve Kiralama Rehberi – Blog';
+const DESCRIPTION =
+  "İskele kiralama, cephe iskelesi, kalıp altı iskele, flanşlı iskele, güvenlik ve kurulum süreçleri hakkında Çorlu merkezli Trakya İskele Metal'den rehber yazılar.";
 
-const fallbackPosts: BlogPost[] = [
-  { id: '1', image: '/giphy.gif', title: 'Evcil Hayvanınızın Sağlıklı Kalması İçin 5 İpucu', excerpt: 'Sevimli dostlarınızın sağlıklı ve mutlu bir yaşam sürmesi için bilmeniz gereken önemli noktalar.', date: '15 Aralık 2024', readTime: '5 dk', isActive: true },
-  { id: '2', image: '/funny+pug+shopping+gif+meme.gif', title: 'Köpeklerde Doğru Beslenme Alışkanlıkları', excerpt: 'Köpeğinizin yaşına ve ırkına uygun beslenmesi için dikkat etmeniz gereken önemli detaylar.', date: '10 Aralık 2024', readTime: '4 dk', isActive: true },
-  { id: '3', image: '/9e12380306c779156912f1b511817a7a.gif', title: 'Kedilerde Tüy Bakımının Önemi', excerpt: 'Kedinizin tüy sağlığı için düzenli bakım rutini oluşturmanın püf noktaları.', date: '5 Aralık 2024', readTime: '3 dk', isActive: true },
-];
+export const metadata: Metadata = createSeoMetadata({
+  title: TITLE,
+  description: DESCRIPTION,
+  path: '/blog',
+});
 
-export default function Bloglar() {
-  const [posts, setPosts] = useState<BlogPost[]>(fallbackPosts);
-  const isVideoUrl = (src: string) => /\.(mp4|webm|ogg|mov)$/i.test(src || '');
-  const getCover = (post: BlogPost): BlogMedia => {
-    if (Array.isArray(post.media) && post.media.length > 0) return post.media[0];
-    return { url: post.image, type: isVideoUrl(post.image) ? 'video' : 'image' };
+export default async function BlogIndexPage() {
+  const posts = await getBlogPosts();
+  if (posts.length === 0) notFound();
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': absoluteUrl('/blog') + '#webpage',
+        url: absoluteUrl('/blog'),
+        name: TITLE,
+        description: DESCRIPTION,
+        inLanguage: 'tr-TR',
+        isPartOf: { '@id': `${siteConfig.url}/#website` },
+        about: { '@id': `${siteConfig.url}/#organization` },
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: posts.map((p, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            url: absoluteUrl(`/blog/${p.slug}`),
+            name: p.title,
+          })),
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: absoluteUrl('/') },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: absoluteUrl('/blog') },
+        ],
+      },
+    ],
   };
 
-  useEffect(() => {
-    fetch(`${API_BASE}/blog`)
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => {
-        if (!Array.isArray(data) || data.length === 0) return;
-        const active = data.filter((p: BlogPost) => p.isActive !== false);
-        setPosts(active.length ? active : data);
-      })
-      .catch(() => {});
-  }, []);
-
   return (
-    <>
-      <section className="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-[#35B5AA]/10 to-white -mt-20 lg:-mt-24 pt-24 sm:pt-28 lg:pt-32">
-        <div className="container mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-3xl mx-auto">
-            <span className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-[#35B5AA]/10 text-[#35B5AA] font-semibold rounded-full text-xs sm:text-sm mb-3 sm:mb-4">
-              BLOG
-            </span>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4 sm:mb-6">
-              Blog & <span className="text-[#35B5AA]">Haberler</span>
-            </h1>
-            <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
-              Evcil dostlarınız için faydalı bilgiler, sağlık önerileri ve güncel haberler.
+    <section className="pt-28 sm:pt-32 pb-16 sm:pb-24 bg-[#F8FAFC]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <div className="container mx-auto px-4 sm:px-6">
+        <nav aria-label="Sayfa yolu" className="text-sm text-gray-500 mb-6">
+          <Link href="/" className="hover:text-[#B2151C]">Ana Sayfa</Link>
+          <span className="mx-2">/</span>
+          <span className="text-gray-700">Blog</span>
+        </nav>
+
+        <header className="max-w-3xl mb-10 sm:mb-14">
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-[#111317] leading-tight mb-4">
+            İskele ve <span className="text-[#D91E26]">Kiralama Rehberi</span>
+          </h1>
+          <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
+            Kiralık iskele, cephe iskelesi, kalıp altı iskele ve flanşlı iskele sistemleri; kurulum, söküm ve iş güvenliği
+            hakkında bilmeniz gerekenleri Çorlu merkezli ekibimizin hazırladığı yazılarda topladık.
+          </p>
+        </header>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          {posts.map((p, i) => (
+            <article
+              key={p.id}
+              className="group bg-white rounded-2xl border border-gray-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:border-[#D91E26]/30 transition-all duration-300 flex flex-col"
+            >
+              <Link href={`/blog/${p.slug}`} className="block relative aspect-[16/10] bg-[#111317] overflow-hidden">
+                {p.image && (
+                  <Image
+                    src={getImageSrc(p.image)}
+                    alt={p.coverAlt || p.title}
+                    fill
+                    priority={i < 3}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    quality={70}
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                )}
+              </Link>
+              <div className="p-6 flex flex-col flex-grow">
+                <p className="text-xs text-gray-500 mb-2">
+                  <time dateTime={postDate(p)}>{formatDateTr(postDate(p))}</time> · {p.readingMinutes} dk okuma
+                </p>
+                <h2 className="text-lg font-bold text-[#111317] mb-2.5 leading-snug">
+                  <Link href={`/blog/${p.slug}`} className="hover:text-[#B2151C] transition-colors">
+                    {p.title}
+                  </Link>
+                </h2>
+                <p className="text-sm text-gray-600 leading-relaxed mb-5 flex-grow">{p.excerpt}</p>
+                <Link
+                  href={`/blog/${p.slug}`}
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#B2151C] hover:text-[#8f1016] pt-3 border-t border-gray-100"
+                >
+                  Yazıyı oku <span aria-hidden>→</span>
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-14 bg-[#111317] text-white rounded-2xl p-8 sm:p-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-bold mb-2">Çorlu ve Trakya&apos;da iskele kiralama teklifi alın</h2>
+            <p className="text-gray-300 text-sm sm:text-base">
+              Cephe uzunluğu, çalışma yüksekliği, konum ve süreyi paylaşın; mühendislik ekibimiz aynı gün içinde metraj ve teklif hazırlasın.
             </p>
           </div>
+          <Link
+            href="/#contact"
+            className="inline-flex justify-center whitespace-nowrap bg-[#D91E26] hover:bg-[#B2151C] text-white font-semibold px-7 py-3.5 rounded-xl transition-colors"
+          >
+            Teklif Al
+          </Link>
         </div>
-      </section>
-
-      <section className="py-12 sm:py-16 lg:py-20 bg-gray-50">
-        <div className="container mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
-            {posts.map((post) => {
-              const cover = getCover(post);
-              return (
-              <div key={post.id} className="bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 border border-gray-100 flex flex-col group">
-                <div className="relative h-48 sm:h-56 w-full overflow-hidden">
-                  {cover.type === 'video' ? (
-                    <>
-                      <video src={getImageSrc(cover.url)} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" muted playsInline />
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/10">
-                        <span className="w-12 h-12 rounded-full bg-white/90 text-[#35B5AA] flex items-center justify-center shadow-lg">
-                          <svg className="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 3.8A1 1 0 005 4.7v10.6a1 1 0 001.5.9l8.5-5.3a1 1 0 000-1.8L6.5 3.9l-.2-.1z" /></svg>
-                        </span>
-                      </div>
-                    </>
-                  ) : (
-                    <img src={getImageSrc(cover.url)} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                  )}
-                  <div className="absolute top-3 sm:top-4 left-3 sm:left-4">
-                    <span className="bg-[#35B5AA] text-white text-xs font-semibold px-2.5 sm:px-3 py-1 rounded-full">
-                      {post.date}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="p-4 sm:p-6 flex flex-col flex-grow">
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-gray-500 mb-3">
-                    <span className="flex items-center gap-1">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                      {post.date || 'Güncel'}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      {post.readTime || '5 dk'}
-                    </span>
-                  </div>
-
-                  <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-3 leading-tight group-hover:text-[#35B5AA] transition-colors break-words">
-                    {post.title}
-                  </h3>
-
-                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed mb-4 flex-grow break-words">
-                    {post.excerpt}
-                  </p>
-
-                  <Link href={`/blog/${post.id}`} className="group/btn inline-flex items-center gap-2 text-[#35B5AA] font-semibold hover:gap-3 transition-all duration-300 text-sm sm:text-base">
-                    Devamını Oku
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                    </svg>
-                  </Link>
-                </div>
-              </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }

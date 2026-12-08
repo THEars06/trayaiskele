@@ -6,18 +6,30 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 export class BlogController {
   constructor(private readonly blogService: BlogService) {}
 
-  // PUBLIC
+  // PUBLIC — yalnızca yayındaki yazılar
   @Get()
-  findAll() {
-    return this.blogService.findAll();
+  findPublic() {
+    return this.blogService.findPublic();
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.blogService.findOne(id);
+  // ADMIN (":slug" rotasından önce tanımlanmalı)
+  @UseGuards(JwtAuthGuard)
+  @Get('admin/all')
+  findAllAdmin() {
+    return this.blogService.findAllAdmin();
   }
 
-  // ADMIN
+  @UseGuards(JwtAuthGuard)
+  @Get('admin/:id')
+  findOneAdmin(@Param('id') id: string) {
+    return this.blogService.findOneAdmin(id);
+  }
+
+  @Get(':slug')
+  findBySlug(@Param('slug') slug: string) {
+    return this.blogService.findPublicBySlug(slug);
+  }
+
   @UseGuards(JwtAuthGuard)
   @Post()
   create(@Body() body: any) {

@@ -183,6 +183,7 @@ const Footer = () => {
                 {content.projects && <li><a href="/#projeler" className="text-gray-400 hover:text-white transition-colors block py-0.5">Projeler</a></li>}
                 {content.gallery && <li><a href="/#galeri" className="text-gray-400 hover:text-white transition-colors block py-0.5">Galeri</a></li>}
                 {content.references && <li><a href="/#referanslar" className="text-gray-400 hover:text-white transition-colors block py-0.5">Referanslar</a></li>}
+                {content.blog && <li><a href="/blog" className="text-gray-400 hover:text-white transition-colors block py-0.5">Blog</a></li>}
                 <li><a href="/#testimonials" className="text-gray-400 hover:text-white transition-colors block py-0.5">Müşteri Yorumları</a></li>
                 <li><a href="/#contact" className="text-gray-400 hover:text-white transition-colors block py-0.5">Teklif &amp; İletişim</a></li>
               </ul>

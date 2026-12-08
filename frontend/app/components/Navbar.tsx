@@ -38,6 +38,7 @@ const Navbar = () => {
     { name: 'Galeri', href: '#galeri', show: content.gallery },
     { name: 'Referanslar', href: '#referanslar', show: content.references },
     { name: 'SSS', href: '#faq' },
+    { name: 'Blog', href: '/blog', show: content.blog },
     { name: 'İletişim', href: '#contact' },
   ].filter((link) => link.show !== false);
 

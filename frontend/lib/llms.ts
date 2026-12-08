@@ -4,6 +4,7 @@ import { fetchApi, onlyActive, toContactMap } from './server-data';
 
 type Svc = { title: string; description?: string; isActive?: boolean };
 type Faq = { question: string; answer: string; isActive?: boolean };
+type Post = { slug: string; title: string; excerpt: string; content?: string };
 
 const DAYS: Array<[string, string]> = [
   ['mondayHours', 'Pazartesi'],
@@ -16,12 +17,14 @@ const DAYS: Array<[string, string]> = [
 ];
 
 async function load() {
-  const [contactRes, servicesRes, faqRes] = await Promise.all([
+  const [contactRes, servicesRes, faqRes, postsRes] = await Promise.all([
     fetchApi('/contact-info', 60),
     fetchApi('/services', 60),
     fetchApi('/faq', 60),
+    fetchApi('/blog', 60),
   ]);
   return {
+    posts: (Array.isArray(postsRes) ? postsRes : []) as Post[],
     c: toContactMap(contactRes),
     services: onlyActive(servicesRes as Svc[] | null),
     faqs: onlyActive(faqRes as Faq[] | null),
@@ -56,7 +59,7 @@ const KEYWORDS = [
 ];
 
 export async function buildLlmsTxt() {
-  const { c, services } = await load();
+  const { c, services, posts } = await load();
   const out: string[] = [];
   out.push(`# ${siteConfig.name}`, '');
   out.push(
@@ -77,13 +80,18 @@ export async function buildLlmsTxt() {
     `- [Ayrıntılı doküman](${absoluteUrl('/llms-full.txt')})`,
     '',
   );
+  if (posts.length) {
+    out.push('## Blog yazıları', '');
+    posts.forEach((p) => out.push(`- [${cleanText(p.title)}](${absoluteUrl(`/blog/${p.slug}`)}): ${cleanText(p.excerpt)}`));
+    out.push('');
+  }
   out.push('## Arama konuları', '', ...KEYWORDS.map((k) => `- ${k}`), '');
   out.push('## Not', '', 'Panel ve API yolları içerik yönetimi içindir; herkese açık bilgi kaynağı ana sayfadır.', '');
   return out.join('\n');
 }
 
 export async function buildLlmsFullTxt() {
-  const { c, services, faqs } = await load();
+  const { c, services, faqs, posts } = await load();
   const out: string[] = [];
   out.push(`# ${siteConfig.name} — Ayrıntılı Bilgi Dokümanı (llms-full.txt)`, '');
   out.push(
@@ -107,6 +115,14 @@ export async function buildLlmsFullTxt() {
     'Ana sayfadaki hesaplama bölümünde cephe genişliği (m), cephe yüksekliği (m) ve cephe sayısı girilerek H tipi iskele için gereken malzeme adetleri hesaplanır; sonuç WhatsApp veya form üzerinden teklif talebine dönüştürülebilir.',
     '',
   );
+  if (posts.length) {
+    const full = await Promise.all(posts.map((p) => fetchApi<Post>(`/blog/${encodeURIComponent(p.slug)}`, 60)));
+    out.push('## Blog yazıları', '');
+    full.forEach((p, i) => {
+      const post = p || posts[i];
+      out.push(`### ${cleanText(post.title)}`, '', `URL: ${absoluteUrl(`/blog/${post.slug}`)}`, '', post.content || cleanText(post.excerpt), '');
+    });
+  }
   out.push('## Arama konuları', '', ...KEYWORDS.map((k) => `- ${k}`), '');
   out.push(
     '## Sayfa yapısı',

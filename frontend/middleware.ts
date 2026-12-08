@@ -62,6 +62,7 @@ export function middleware(request: NextRequest) {
 
   const isAllowed =
     PUBLIC_ALLOWED_PATHS.has(normalizedPath) ||
+    /^\/blog(\/[a-z0-9-]+)?$/.test(normalizedPath) ||
     normalizedPath.startsWith("/api") ||
     isStaticAsset;
 

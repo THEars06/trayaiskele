@@ -11,6 +11,7 @@ import Projects from './components/Projects';
 import Gallery from './components/Gallery';
 import References from './components/References';
 import Summary from './components/Summary';
+import RecentPosts from './components/RecentPosts';
 
 // Panelden girilen içerik her istekte güncel okunur (ve ilk HTML'e yazılır).
 export const dynamic = 'force-dynamic';
@@ -21,6 +22,7 @@ const componentMap: Record<string, React.ComponentType> = {
   Calculator,
   About,
   Summary,
+  RecentPosts,
   Faq,
   Testimonials,
   Contact,
@@ -46,8 +48,9 @@ const DEFAULT_SECTIONS: HomeSection[] = [
   { id: 'gallery-auto', component: 'Gallery', order: 7, isActive: true },
   { id: 'references-auto', component: 'References', order: 8, isActive: true },
   { id: '5', component: 'Faq', order: 9, isActive: true },
-  { id: '6', component: 'Testimonials', order: 10, isActive: true },
-  { id: '7', component: 'Contact', order: 11, isActive: true },
+  { id: 'blog-auto', component: 'RecentPosts', order: 10, isActive: true },
+  { id: '6', component: 'Testimonials', order: 11, isActive: true },
+  { id: '7', component: 'Contact', order: 12, isActive: true },
 ];
 
 function resolveSections(data: unknown): HomeSection[] {
@@ -75,11 +78,19 @@ function resolveSections(data: unknown): HomeSection[] {
       filtered.splice(insertAt + i, 0, { ...s, order: insertAt + i + 1, isActive: true });
     });
   }
+
+  // "Son yazılar" şeridi: SSS bölümünden sonra (yoksa Testimonials/Contact öncesi)
+  if (!filtered.some((s) => s.component === 'RecentPosts')) {
+    const faqIdx = filtered.findIndex((s) => s.component === 'Faq');
+    const contactIdx = filtered.findIndex((s) => s.component === 'Contact');
+    const at = faqIdx >= 0 ? faqIdx + 1 : contactIdx >= 0 ? contactIdx : filtered.length;
+    filtered.splice(at, 0, { id: 'blog-auto', component: 'RecentPosts', order: at + 1, isActive: true });
+  }
   return filtered;
 }
 
 export default async function Home() {
-  const [sectionsRes, contact, services, faq, hero, aboutStats, aboutFeatures, gallery, projects, references] =
+  const [sectionsRes, contact, services, faq, hero, aboutStats, aboutFeatures, gallery, projects, references, posts] =
     await Promise.all([
       fetchApi('/home-sections/active'),
       fetchApi('/contact-info'),
@@ -91,6 +102,7 @@ export default async function Home() {
       fetchApi('/gallery'),
       fetchApi('/projects'),
       fetchApi('/references'),
+      fetchApi('/blog'),
     ]);
 
   const sections = resolveSections(sectionsRes);
@@ -109,6 +121,7 @@ export default async function Home() {
         gallery: list(gallery),
         projects: list(projects),
         references: list(references),
+        posts: list(posts),
       }}
     >
       {sections.map((section) => {
